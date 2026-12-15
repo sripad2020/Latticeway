@@ -1,0 +1,16 @@
+[package]
+name = "zt-ztsl"
+description = "ZTSL: per-frame authenticated encryption with opcode binding, key ratcheting and state-chain checkpoints"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zt-core = { path = "../zt-core" }
+zt-sgcp = { path = "../zt-sgcp" }
+tokio = { version = "1", features = ["io-util", "time"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["io-util", "macros", "rt-multi-thread", "time"] }
+zt-core = { path = "../zt-core" }

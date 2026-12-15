@@ -1,0 +1,49 @@
+# Latticeway Gateway - systemd unit (installed by install.sh)
+[Unit]
+Description=Latticeway Gateway (post-quantum zero-trust QUIC gateway)
+Documentation=file:///opt/latticeway/README-LINUX.md
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lwgateway
+Group=lwgateway
+WorkingDirectory=/var/lib/latticeway/gw
+# Key passphrase: ZT_KEY_PASSPHRASE=... in a root-only file (mode 0600).
+EnvironmentFile=/etc/latticeway/gateway.env
+ExecStartPre=/opt/latticeway/lwgateway check --config /var/lib/latticeway/gw/server.toml
+ExecStart=/opt/latticeway/lwgateway --log-format json run --config /var/lib/latticeway/gw/server.toml
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+LimitNOFILE=65536
+
+# Hardening: the gateway needs only its own folder and a UDP port above 1024.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/latticeway
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

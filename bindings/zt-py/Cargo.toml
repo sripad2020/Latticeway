@@ -1,0 +1,20 @@
+[package]
+name = "zt-py"
+description = "Python bindings for the Latticeway suite"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "latticeway_py"
+crate-type = ["cdylib"]
+
+[dependencies]
+zt-server = { path = "../../server/zt-server" }
+zt-client = { path = "../../client/zt-client", default-features = false }
+zt-common = { path = "../../shared/zt-common" }
+zt-core = { path = "../../shared/zt-core" }
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py39"] }
+tokio = { version = "1", features = ["full"] }
+anyhow = "1"

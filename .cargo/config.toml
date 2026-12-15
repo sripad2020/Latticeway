@@ -1,0 +1,6 @@
+[env]
+# Use AWS-LC's prebuilt, checksummed NASM objects on Windows so NASM is not
+# required to build. For a FIPS build, install NASM and remove this line.
+AWS_LC_SYS_PREBUILT_NASM = "1"
+# libopus (lwclient call) still declares an old CMake minimum; CMake 4 needs this.
+CMAKE_POLICY_VERSION_MINIMUM = "3.5"

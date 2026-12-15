@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Latticeway Room</title>
+  <meta name="description" content="VoQUIC room: HD calls, chat and file transfer between enrolled devices, end-to-end and post-quantum encrypted.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%224%22 y=%2214%22 width=%226%22 height=%2214%22 rx=%223%22 fill=%22%232f6bff%22/%3E%3Crect x=%2213%22 y=%224%22 width=%226%22 height=%2224%22 rx=%223%22 fill=%22%23ff3d8b%22/%3E%3Crect x=%2222%22 y=%2218%22 width=%226%22 height=%2210%22 rx=%223%22 fill=%22%23ffc21a%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/room.css">
+</head>
+<body class="room" data-pane="chat">
+
+<header class="rbar">
+  <span class="brand" aria-label="Latticeway VoQUIC"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="hide-sm">VoQUIC</span></span>
+  <span class="room-chip mono" id="roomChip" title="Room code">room</span>
+  <span class="status st-connecting" id="status"><i></i><span id="statusText">connecting</span></span>
+  <span class="safety hide-sm" id="safety" title="Safety code: if everyone sees the same emojis, everyone sees the same set of enrolled devices"></span>
+  <div class="rbar-actions">
+    <button class="btn btn-ghost btn-sm" id="inviteBtn">Invite</button>
+    <button class="btn btn-sm btn-leave" id="leaveBtn">Leave</button>
+  </div>
+</header>
+
+<!-- join screen -->
+<section class="join-screen" id="joinScreen">
+  <div class="card join-card">
+    <span class="kicker kicker-blue">Private room</span>
+    <h1>Join the room</h1>
+    <p class="muted">Everything here is end-to-end encrypted between enrolled devices. The gateway only relays scrambled bytes and stores nothing but an audit record.</p>
+    <label class="field">
+      <span>Your name</span>
+      <input id="nameInput" maxlength="32" autocomplete="nickname" placeholder="e.g. Ravi">
+    </label>
+    <button class="btn btn-primary w-full" id="joinBtn">Join room</button>
+    <p class="join-err" id="joinErr" role="alert"></p>
+  </div>
+</section>
+
+<main class="rgrid" id="app" hidden>
+  <!-- ── people & call ── -->
+  <aside class="pane pane-people" data-p="people">
+    <section class="card callcard" id="callcard">
+      <div class="callhead">
+        <div>
+          <h2 class="ch-title" id="callTitle">Group call</h2>
+          <span class="muted tiny" id="callSub">Not connected to the call</span>
+        </div>
+        <div class="mic-meter" aria-hidden="true"><i id="micBar"></i></div>
+      </div>
+      <div class="callbtns">
+        <button class="btn btn-primary" id="callBtn">🎙 Join group call</button>
+        <button class="btn btn-ghost" id="muteBtn" disabled>Mute</button>
+      </div>
+      <div class="toggles-row">
+        <label class="switch"><input type="checkbox" id="privacyT"><span></span>Speaking-pattern privacy</label>
+        <label class="switch"><input type="checkbox" id="lowbwT"><span></span>2G mode</label>
+      </div>
+      <p class="whisper-hint tiny" id="whisperHint">Hold <b>🤫</b> next to someone to whisper only to them.</p>
+      <p class="call-hint tiny muted only-room">Press <b>📞</b> next to someone for a private 1:1 call, separate from the group.</p>
+      <a class="full-room tiny only-call" id="fullRoom" href="#">Open chat &amp; files for this call →</a>
+    </section>
+
+    <section class="card members">
+      <div class="sec-head"><h3>People <span class="count" id="memberCount">1</span></h3></div>
+      <ul class="mlist" id="memberList"></ul>
+    </section>
+  </aside>
+
+  <!-- ── chat ── -->
+  <section class="pane pane-chat card" data-p="chat">
+    <div class="chat-top">
+      <div class="tabs" id="chatTabs" role="tablist"></div>
+      <div class="chat-tools">
+        <button class="btn btn-ghost btn-xs" id="syncBtn" title="Fetch earlier messages from other members' browsers and verify them">⟳ Sync</button>
+        <button class="btn btn-ghost btn-xs" id="flushBtn" title="Delete this chat from your browser">Flush</button>
+      </div>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="typing tiny muted" id="typing"></div>
+    <form class="composer" id="composer">
+      <textarea id="msgInput" rows="1" maxlength="4000" placeholder="Message the room…" aria-label="Message"></textarea>
+      <button class="btn btn-primary send-btn" type="submit" aria-label="Send">➤</button>
+    </form>
+  </section>
+
+  <!-- ── network ── -->
+  <aside class="pane pane-net" data-p="net">
+    <section class="card quality">
+      <div class="q-top">
+        <div class="q-ring" id="qRing"><b id="qMos">—</b><span id="qLbl">no call</span></div>
+        <div class="q-why">
+          <h3>Call quality</h3>
+          <p class="muted tiny" id="qReason">Join the call to see live quality.</p>
+          <span class="pill pill-blue tiny" id="fecPill">FEC · 1 copy</span>
+        </div>
+      </div>
+      <canvas id="spark" height="70" aria-label="RTT and jitter history"></canvas>
+      <div class="lat-bar">
+        <div><span>Mouth-to-ear latency</span><b class="mono" id="kE2e">—</b></div>
+        <div><span>Bandwidth control</span><b class="mono" id="kCc">—</b></div>
+      </div>
+      <div class="kv">
+        <div><span>Send bitrate</span><b class="mono" id="kBr">—</b></div>
+        <div><span>Queue delay (link)</span><b class="mono" id="kQd">—</b></div>
+        <div><span>RTT</span><b class="mono" id="kRtt">—</b></div>
+        <div><span>Jitter</span><b class="mono" id="kJit">—</b></div>
+        <div><span>Loss → after FEC</span><b class="mono" id="kLoss">—</b></div>
+        <div><span>FEC rebuilt</span><b class="mono" id="kFec">0</b></div>
+        <div><span>Concealed</span><b class="mono" id="kPlc">0</b></div>
+        <div><span>Jitter buffer</span><b class="mono" id="kBuf">—</b></div>
+        <div><span>Playout</span><b class="mono" id="kRate">1.00×</b></div>
+        <div><span>Codec</span><b class="mono tiny" id="kCodec">—</b></div>
+      </div>
+    </section>
+
+    <section class="card conn">
+      <div class="sec-head"><h3>QUIC connection</h3><span class="pill pill-yellow tiny" id="migrations">0 handovers</span></div>
+      <div class="cid-box">
+        <div><span class="muted tiny">Post-quantum session</span><b class="mono" id="cidOrig">—</b></div>
+        <div><span class="muted tiny">Network path</span><b class="mono" id="cidNow">—</b></div>
+        <div><span class="muted tiny">Your address (seen by the gateway)</span><b class="mono" id="addrNow">—</b></div>
+      </div>
+      <ol class="evlog mono" id="evlog"></ol>
+    </section>
+
+    <section class="card lab">
+      <div class="sec-head"><h3>Network lab</h3><span class="pill pill-pink tiny" id="labState">off</span></div>
+      <p class="muted tiny">Damages the voice <b>you</b> receive, live on the gateway. Hear FEC and the jitter buffer fight back. Available when IT enables the lab.</p>
+      <label class="slider"><span>Packet loss <b id="lvLoss">0%</b></span><input type="range" id="lLoss" min="0" max="40" value="0"></label>
+      <label class="slider"><span>Jitter <b id="lvJit">0 ms</b></span><input type="range" id="lJit" min="0" max="200" value="0"></label>
+      <label class="slider"><span>Extra latency <b id="lvLat">0 ms</b></span><input type="range" id="lLat" min="0" max="600" step="10" value="0"></label>
+      <label class="slider"><span>Bandwidth limit <b id="lvBw">unlimited</b></span><input type="range" id="lBw" min="0" max="15" value="0"></label>
+      <button class="btn btn-ghost btn-xs" id="labReset">Reset</button>
+    </section>
+  </aside>
+
+  <!-- ── files ── -->
+  <aside class="pane pane-files" data-p="files">
+    <section class="card transfers">
+      <div class="sec-head"><h3>Transfers</h3><span class="muted tiny">up to 10 GB · resumable</span></div>
+      <ul class="tlist" id="tlist"><li class="empty muted tiny">Use “📎” next to a person to send a file.</li></ul>
+    </section>
+  </aside>
+</main>
+
+<nav class="mtabs" id="mtabs" aria-label="Sections" hidden>
+  <button data-go="chat" class="on">💬<span>Chat</span></button>
+  <button data-go="people">👥<span>People</span></button>
+  <button data-go="net">📈<span>Network</span></button>
+  <button data-go="files">📁<span>Files</span></button>
+</nav>
+
+<div class="modal" id="inviteModal" hidden>
+  <div class="card modal-card" role="dialog" aria-labelledby="invTitle">
+    <h2 id="invTitle">Invite people</h2>
+    <p class="muted">Share this room code with colleagues over a channel you trust. Only enrolled devices that have it can join. The secret part never reaches the gateway.</p>
+    <div class="join"><input id="inviteLink" readonly aria-label="Room code"><button class="btn btn-primary" id="copyBtn">Copy</button></div>
+    <p class="muted tiny">They join from <b>Calls → Join with a code</b> in the Latticeway Client.</p>
+    <button class="btn btn-ghost w-full" id="closeInvite">Done</button>
+  </div>
+</div>
+
+<div class="modal" id="ringModal" hidden>
+  <div class="card modal-card ring-card" role="alertdialog" aria-labelledby="ringTitle" aria-describedby="ringSub">
+    <div class="ring-av" id="ringAv" aria-hidden="true"></div>
+    <span class="kicker kicker-pink">Private call</span>
+    <h2 id="ringTitle">Incoming call</h2>
+    <p class="muted" id="ringSub"></p>
+    <div class="ring-btns">
+      <button class="btn btn-leave" id="ringNo">Decline</button>
+      <button class="btn btn-primary" id="ringYes">📞 Accept</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" hidden>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="js/room.js"></script>
+</body>
+</html>

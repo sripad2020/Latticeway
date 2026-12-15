@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Latticeway Gateway Console",
+  "version": "1.0.0",
+  "identifier": "com.latticeway.gateway-console",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Latticeway Gateway Console",
+        "width": 1320,
+        "height": 840,
+        "minWidth": 1120,
+        "minHeight": 700,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "msi",
+      "nsis"
+    ],
+    "publisher": "Latticeway",
+    "category": "Utility",
+    "shortDescription": "Administration console for the Latticeway gateway",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "copyright": "Copyright © 2026 Latticeway. All rights reserved.",
+    "longDescription": "Latticeway Gateway Console administers a Latticeway gateway: devices, sign-ups, notices, live sessions, audit log, service, backups and health."
+  }
+}

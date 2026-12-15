@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = ["shared/*", "server/*", "client/*", "bindings/*"]
+exclude = ["shared/ui-kit"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+rust-version = "1.89"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+debug = false
+overflow-checks = true
+
+[profile.dev]
+overflow-checks = true
+# Line tables keep backtraces readable at a fraction of full debug info size.
+debug = "line-tables-only"
+incremental = false
+
+[profile.dev.package."*"]
+debug = false

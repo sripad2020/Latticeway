@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latticeway</title>
+<meta name="claude:search" content="Product site for Latticeway, a self-hosted post-quantum secure communication platform for banks and government. A full-screen interactive 3D lattice plays each flow (enrolment, connection, file transfer, device-to-device file, offline message, call, revocation) with step captions, followed by layered encryption rings, business case, feature cards, tabbed flow timelines, protocol stack, security model and deployment diagram. Dark, polished technical product page.">
+<meta name="description" content="Latticeway: self-hosted, post-quantum secure files, messages and calls for regulated organisations. Every device verified, every connection post-quantum, every action audited.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--bg2:#0f131b;--card:#141a24;--card2:#19202c;--line:#232c3b;--line2:#2f3b50;--ink:#eef2f8;--mute:#a8b2c4;--faint:#6f7b90;--teal:#5b8cff;--teal2:#4a7af0;--sky:#9fd0ff;--coral:#ff7d5c;--gold:#f4c95d;--bad:#ff6b6b;--r:14px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-decoration:none}
+code,.mono{font-family:"JetBrains Mono",Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+h1,h2,h3,h4{font-family:Sora,Inter,sans-serif;letter-spacing:-.015em}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+section{padding:clamp(64px,9vw,120px) 0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--teal);background:rgba(91,140,255,.08);border:1px solid rgba(91,140,255,.25);border-radius:30px;padding:6px 12px;margin-bottom:18px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+h2{font-size:clamp(30px,3.8vw,46px);line-height:1.08;margin:0 0 16px;font-weight:600}
+.sub{font-size:clamp(16.5px,1.5vw,18.5px);color:var(--mute);max-width:64ch;margin:0}
+.head{margin-bottom:clamp(32px,4vw,52px)}
+.head.center{text-align:center}.head.center .sub{margin:0 auto}
+nav.top{position:fixed;inset:0 0 auto 0;z-index:30;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.top.solid{background:rgba(11,14,20,.85);backdrop-filter:blur(12px);border-color:var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:600 19px Sora,sans-serif;color:var(--ink);flex:none}
+.logo svg{width:28px;height:28px}
+.links{display:flex;gap:2px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{flex:none;color:var(--mute);font-size:14px;padding:0 12px;border-radius:8px;min-height:44px;display:flex;align-items:center;transition:color .2s}
+.links a:hover,.links a:focus-visible{color:var(--ink);outline:none}
+.navcta{flex:none}
+@media(max-width:820px){.btn.navcta{display:none}}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;border:1px solid var(--line2);background:rgba(20,26,36,.7);color:var(--ink);transition:transform .2s,background .2s,border-color .2s}
+.btn:hover{transform:translateY(-1px);border-color:var(--teal2)}
+.btn.pri{background:linear-gradient(180deg,#6f9bff,#4a7af0);color:#ffffff;border-color:transparent;box-shadow:0 8px 30px -10px rgba(91,140,255,.6)}
+.btn svg{width:16px;height:16px}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{position:relative;min-height:clamp(680px,100vh,960px);display:flex;align-items:stretch;overflow:hidden;border-bottom:1px solid var(--line)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#c:active{cursor:grabbing}
+.scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(11,14,20,.96) 0%,rgba(11,14,20,.78) 30%,rgba(11,14,20,.1) 58%,rgba(11,14,20,0) 100%),linear-gradient(0deg,rgba(11,14,20,.9),rgba(11,14,20,0) 28%)}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;left:0;top:0;transition:opacity .25s;font-size:12px;font-weight:500;color:var(--ink);background:rgba(11,14,20,.72);border:1px solid var(--line2);border-radius:6px;padding:3px 8px;white-space:nowrap;backdrop-filter:blur(4px)}
+.lbl.gw{color:#ffffff;background:var(--teal);border-color:var(--teal);font-weight:600}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:24px;width:100%;padding-top:120px;padding-bottom:40px;pointer-events:none}
+.hero .copy{align-self:center;pointer-events:auto}
+.hero h1{font-size:clamp(40px,5.4vw,68px);line-height:1.02;margin:0 0 20px;font-weight:700}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--teal),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{font-size:clamp(17px,1.5vw,19px);color:var(--mute);margin:0 0 28px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.panel{align-self:end;justify-self:end;width:min(440px,100%);pointer-events:auto;background:rgba(15,19,27,.72);border:1px solid var(--line2);border-radius:18px;padding:16px;backdrop-filter:blur(14px);box-shadow:0 30px 80px -30px rgba(0,0,0,.7)}
+.panel .ptitle{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--faint);margin-bottom:10px}
+.modes{display:flex;flex-wrap:wrap;gap:6px}
+.modes button{font:500 13.5px Inter,sans-serif;min-height:38px;padding:0 12px;border-radius:20px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer;transition:all .2s}
+.modes button:hover{color:var(--ink)}
+.modes button[aria-pressed=true]{background:var(--teal);color:#ffffff;border-color:var(--teal);font-weight:600}
+.cap{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.cap .row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.cap .n{font:600 12px "JetBrains Mono",monospace;color:#ffffff;background:var(--teal);border-radius:6px;padding:3px 7px}
+.cap h4{margin:0;font-size:16px;font-weight:600}
+.cap p{margin:0;font-size:14px;color:var(--mute);min-height:66px}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin:12px 0 10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--sky))}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ctl .chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;padding:3px 8px;border-radius:20px;border:1px solid var(--line);color:var(--faint)}
+.chip.on{color:var(--ink);border-color:currentColor}
+.chip.tls.on{color:var(--sky)}.chip.ztsl.on{color:var(--teal)}.chip.e2e.on{color:var(--coral)}.chip.tpm.on{color:var(--gold)}
+.ctl .btns{display:flex;gap:6px}
+.ctl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer;font-size:15px}
+.drag{position:absolute;right:max(4vw,16px);top:84px;z-index:2;font-size:12px;color:var(--faint);display:flex;gap:6px;align-items:center}
+.fallback{display:none;margin:10px 0 0;font-size:13px;color:var(--faint)}
+@media(max-width:900px){
+  .hero{min-height:auto;display:block}
+  #c{position:relative;height:58vh;min-height:380px}
+  #labels{height:58vh;min-height:380px;top:0;bottom:auto}
+  .scrim{display:none}
+  .hero .wrap{grid-template-columns:minmax(0,1fr);padding-top:24px;pointer-events:auto}
+  .hero .copy{order:-1;padding-top:96px}
+  .drag{display:none}
+  .panel{justify-self:stretch;width:100%}
+}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--bg2)}
+.stats div{padding:28px max(2vw,16px);border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font:600 clamp(22px,2.4vw,30px)/1.15 Sora,sans-serif;background:linear-gradient(90deg,var(--ink),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{font-size:14px;color:var(--mute)}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.layers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,60px);align-items:center}
+@media(max-width:900px){.layers{grid-template-columns:minmax(0,1fr)}}
+.rings{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin:0 auto}
+.rings svg{width:100%;height:100%;overflow:visible}
+.rings .spin{transform-origin:260px 260px;animation:spin 60s linear infinite}
+.rings .spin2{transform-origin:260px 260px;animation:spin 90s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ltext{display:grid;gap:12px}
+.lrow{display:grid;grid-template-columns:14px minmax(0,1fr);gap:14px;padding:16px 18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.lrow:hover{border-color:var(--line2);transform:translateX(4px)}
+.lrow i{width:14px;height:14px;border-radius:50%;margin-top:5px}
+.lrow b{display:block;font:600 16px Sora,sans-serif;margin-bottom:2px}
+.lrow span{font-size:14.5px;color:var(--mute)}
+.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pairs{display:grid;gap:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1.15fr);align-items:stretch}
+.pair .p,.pair .a{padding:20px 22px;border-radius:var(--r)}
+.pair .p{background:rgba(255,107,107,.05);border:1px solid rgba(255,107,107,.18)}
+.pair .a{background:var(--card);border:1px solid var(--line2)}
+.pair .arrow{display:grid;place-items:center;color:var(--teal);font-size:20px}
+.pair h4{margin:0 0 4px;font-size:16px;font-weight:600}
+.pair .p h4{color:#ffb4a6}
+.pair p{margin:0;font-size:14.5px;color:var(--mute)}
+@media(max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}.pair .arrow{transform:rotate(90deg);height:34px}}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+@media(max-width:900px){.who{grid-template-columns:minmax(0,1fr)}}
+.who div{padding:22px;border-radius:var(--r);background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line)}
+.who .t{font-size:12.5px;font-weight:600;color:var(--teal);margin-bottom:8px;display:block}
+.who h4{margin:0 0 6px;font-size:18px}
+.who p{margin:0;color:var(--mute);font-size:14.5px}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:960px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.feats{grid-template-columns:minmax(0,1fr)}}
+.feat{position:relative;padding:24px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);overflow:hidden;transition:border-color .25s,transform .25s}
+.feat::after{content:"";position:absolute;inset:-1px;border-radius:inherit;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(91,140,255,.12),transparent 40%);opacity:0;transition:opacity .3s;pointer-events:none}
+.feat:hover{border-color:var(--line2);transform:translateY(-3px)}
+.feat:hover::after{opacity:1}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(91,140,255,.1);border:1px solid rgba(91,140,255,.25);margin-bottom:16px;color:var(--teal)}
+.ico svg{width:22px;height:22px}
+.feat .tag{font:500 12px "JetBrains Mono",monospace;color:var(--faint)}
+.feat h3{margin:2px 0 8px;font-size:18.5px;font-weight:600}
+.feat p{margin:0;color:var(--mute);font-size:14.5px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:26px}
+.tabs button{font:500 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--mute);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.timeline{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:14px;position:relative}
+.timeline::before{content:"";position:absolute;left:24px;right:24px;top:23px;height:2px;background:linear-gradient(90deg,var(--teal),var(--sky),var(--coral));opacity:.5}
+.step .dot{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:600 16px Sora,sans-serif;background:var(--bg2);border:2px solid var(--teal);color:var(--teal);position:relative;z-index:1}
+.step h4{margin:14px 0 6px;font-size:16px;font-weight:600}
+.step p{margin:0;font-size:14px;color:var(--mute)}
+@media(max-width:900px){.timeline{grid-template-columns:minmax(0,1fr)}.timeline::before{left:23px;right:auto;top:24px;bottom:24px;width:2px;height:auto}.step{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px}.step h4{margin-top:4px}}
+.sees{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:48px}
+@media(max-width:900px){.sees{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sees{grid-template-columns:minmax(0,1fr)}}
+.sees div{padding:18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.sees h4{margin:0 0 10px;font-size:15.5px}
+.sees .y,.sees .n{font-size:13.5px;margin-top:6px;padding-left:18px;position:relative}
+.sees .y{color:var(--mute)}
+.sees .y::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.sees .n{color:var(--teal)}
+.sees .n::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:2px;background:var(--teal)}
+.tech{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,3vw,44px)}
+@media(max-width:960px){.tech{grid-template-columns:minmax(0,1fr)}}
+.ctab{border-radius:var(--r);border:1px solid var(--line);overflow:hidden;background:var(--card)}
+.ctab div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:13px 18px;border-bottom:1px solid var(--line);font-size:14.5px}
+.ctab div:last-child{border-bottom:0}
+.ctab b{font-weight:600}.ctab span{color:var(--mute)}
+@media(max-width:560px){.ctab div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.stack{display:grid;gap:8px}
+.sl{border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14.5px;border:1px solid var(--line)}
+.sl b{font-weight:600}.sl code{color:var(--mute);font-size:12.5px}
+.sl.t{background:linear-gradient(90deg,rgba(159,208,255,.16),rgba(159,208,255,.04));border-color:rgba(159,208,255,.35)}
+.sl.s{background:linear-gradient(90deg,rgba(91,140,255,.16),rgba(91,140,255,.04));border-color:rgba(91,140,255,.35)}
+.svcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.svcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.svc{border-radius:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);font-size:13.5px}
+.svc b{display:block;font-weight:600;font-size:14px}.svc code{color:var(--faint);font-size:12px}
+.svc.e{border-color:rgba(255,125,92,.4)}.svc.h{border-color:rgba(244,201,93,.45)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+@media(max-width:900px){.mini{grid-template-columns:minmax(0,1fr)}}
+.mini div{padding:20px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg2)}
+.mini h4{margin:0 0 6px;font-size:16px}.mini p{margin:0;font-size:14.5px;color:var(--mute)}
+pre{background:#0a0d13;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:13px/1.65 "JetBrains Mono",monospace;color:#d6e0f2;overflow-x:auto;margin:12px 0 0}
+pre .c{color:var(--faint)}
+.threats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.threats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.threats{grid-template-columns:minmax(0,1fr)}}
+.threats div{padding:18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.threats .x{font-size:13px;color:#ffb4a6;font-weight:600;display:flex;gap:8px;align-items:center}
+.threats .x::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--bad);transform:rotate(45deg);flex:none}
+.threats p{margin:8px 0 0;font-size:14.5px}
+.deploy{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,3vw,44px);align-items:center}
+@media(max-width:960px){.deploy{grid-template-columns:minmax(0,1fr)}}
+.diagram{border-radius:var(--r);border:1px solid var(--line);background:radial-gradient(ellipse at 60% 50%,#18223a,var(--bg) 70%);padding:10px;overflow-x:auto}
+.diagram svg{width:100%;min-width:520px;height:auto;display:block}
+.dl{display:grid;gap:10px}
+.dl div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;font-size:14.5px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dl b{font-weight:600}.dl span{color:var(--mute)}
+.status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.status{grid-template-columns:minmax(0,1fr)}}
+.status>div{padding:26px;border-radius:var(--r);border:1px solid var(--line);background:var(--card)}
+.status h3{margin:0 0 14px;font-size:19px;display:flex;gap:10px;align-items:center}
+.status h3 span{font:600 12px Inter,sans-serif;padding:3px 10px;border-radius:20px}
+.status .done h3 span{background:rgba(91,140,255,.15);color:var(--teal)}
+.status .next h3 span{background:rgba(244,201,93,.15);color:var(--gold)}
+.status ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.status li{padding-left:28px;position:relative;font-size:15px;color:var(--mute)}
+.status .done li::before{content:"✓";position:absolute;left:0;top:1px;width:19px;height:19px;border-radius:50%;background:rgba(91,140,255,.15);color:var(--teal);font-size:12px;display:grid;place-items:center;font-weight:700}
+.status .next li::before{content:"";position:absolute;left:4px;top:6px;width:11px;height:11px;border-radius:50%;border:2px solid var(--gold)}
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,3vw,44px)}
+@media(max-width:900px){.start{grid-template-columns:minmax(0,1fr)}}
+.docs{display:grid;gap:10px}
+.docs a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:16px 18px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);transition:border-color .2s}
+.docs a:hover{border-color:var(--teal2)}
+.docs b{font-weight:600}.docs span{grid-column:1;color:var(--mute);font-size:14px}.docs em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;color:var(--teal)}
+.final{text-align:center;padding:clamp(60px,8vw,100px) 0;background:radial-gradient(ellipse at 50% 0%,rgba(91,140,255,.12),transparent 60%);border-top:1px solid var(--line)}
+.final h2{max-width:20ch;margin:0 auto 16px}
+.final .cta{justify-content:center;margin-top:26px}
+footer{border-top:1px solid var(--line);color:var(--faint);font-size:14px;padding:26px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav class="top" id="nav" aria-label="Site">
+  <div class="wrap">
+    <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#9fd0ff"/></linearGradient></defs><g fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linejoin="round"><path d="M16 3 4 9.5v13L16 29l12-6.5v-13z"/><path d="M4 9.5 16 16l12-6.5M16 16v13"/></g><circle cx="16" cy="16" r="2.6" fill="#ff7d5c"/></svg>Latticeway</a>
+    <div class="links">
+      <a href="#how">How it works</a><a href="#why">Why it matters</a><a href="#features">Features</a><a href="#flows">Flows</a><a href="#tech">Technology</a><a href="#security">Security</a><a href="#deploy">Deploy</a><a href="#status">Status</a>
+    </div>
+    <a class="btn pri navcta" href="#start">Get started</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="c" aria-label="3D model of a Latticeway deployment: a gateway at the centre of a lattice, office computers on an inner ring and remote computers on an outer ring"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div class="scrim"></div>
+  <span class="drag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8l-4 4 4 4"/></svg>drag the model to rotate</span>
+  <div class="wrap">
+    <div class="copy">
+      <span class="eyebrow"><i></i>Self-hosted · post-quantum · zero trust</span>
+      <h1>Secure files, messages and calls that <em>stay inside your organisation</em></h1>
+      <p class="lead">Latticeway connects your enrolled computers through a gateway you run yourself. Every device is verified and bound to its hardware, every connection is post-quantum encrypted, every request is checked, and every action is recorded in a tamper-evident audit log.</p>
+      <div class="cta">
+        <a class="btn pri" href="#start">Build and run it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn" href="#how">See how it works</a>
+      </div>
+    </div>
+    <div class="panel" id="panel">
+      <div class="ptitle"><span>Play a flow in the model</span><span id="cap-n" class="mono"></span></div>
+      <div class="modes" id="modes" role="group" aria-label="Choose a flow"></div>
+      <div class="cap" aria-live="polite">
+        <div class="row"><span class="n" id="cap-k">01</span><h4 id="cap-t"></h4></div>
+        <p id="cap-d"></p>
+      </div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="ctl">
+        <div class="chips" id="chips"><span class="chip tls" data-l="tls">TLS 1.3 PQ</span><span class="chip ztsl" data-l="ztsl">SGCP + ZTSL</span><span class="chip e2e" data-l="e2e">end to end</span><span class="chip tpm" data-l="tpm">TPM</span></div>
+        <div class="btns"><button id="b-prev" aria-label="Previous step">‹</button><button id="b-play" aria-label="Pause">❚❚</button><button id="b-next" aria-label="Next step">›</button></div>
+      </div>
+      <p class="fallback" id="fallback">The 3D model needs WebGL; the captions above describe every step.</p>
+    </div>
+  </div>
+</header>
+
+<div class="stats">
+  <div><b>3 + 1 layers</b><span>TLS, session, end to end, plus the TPM on every connection</span></div>
+  <div><b>ML-KEM-1024</b><span>with ML-DSA-87: NIST post-quantum, strongest parameter sets</span></div>
+  <div><b>1 UDP port</b><span>devices only dial out; nothing on a staff PC listens</span></div>
+  <div><b>0 cloud</b><span>gateway, keys and logs stay on your infrastructure</span></div>
+</div>
+
+<section id="how">
+  <div class="wrap layers">
+    <div class="rings reveal">
+      <svg viewBox="0 0 520 520" role="img" aria-label="Concentric protection rings around a message: transport, session, end to end, with the TPM chip alongside">
+        <defs><radialGradient id="rg"><stop offset="0" stop-color="#ff7d5c" stop-opacity=".9"/><stop offset="1" stop-color="#ff7d5c" stop-opacity="0"/></radialGradient></defs>
+        <g class="spin"><circle cx="260" cy="260" r="236" fill="none" stroke="#9fd0ff" stroke-width="2" stroke-dasharray="4 10" opacity=".8"/></g>
+        <circle cx="260" cy="260" r="206" fill="rgba(159,208,255,.06)" stroke="#9fd0ff" stroke-opacity=".45"/>
+        <g class="spin2"><circle cx="260" cy="260" r="160" fill="none" stroke="#5b8cff" stroke-width="2" stroke-dasharray="2 8"/></g>
+        <circle cx="260" cy="260" r="146" fill="rgba(91,140,255,.07)" stroke="#5b8cff" stroke-opacity=".5"/>
+        <circle cx="260" cy="260" r="92" fill="rgba(255,125,92,.08)" stroke="#ff7d5c" stroke-opacity=".6"/>
+        <circle cx="260" cy="260" r="52" fill="url(#rg)"/>
+        <rect x="236" y="240" width="48" height="40" rx="6" fill="#0f131b" stroke="#eef2f8" stroke-width="2"/><path d="M236 246l24 16 24-16" fill="none" stroke="#eef2f8" stroke-width="2"/>
+        <g font-family="Inter,sans-serif" font-size="14" font-weight="600" text-anchor="middle">
+          <text x="260" y="44" fill="#9fd0ff">QUIC + TLS 1.3 · X25519MLKEM768</text>
+          <text x="260" y="134" fill="#5b8cff">SGCP + ZTSL · ML-KEM-1024 · ML-DSA-87</text>
+          <text x="260" y="190" fill="#ff7d5c">end to end between devices</text>
+          <text x="260" y="330" fill="#eef2f8">your file or message</text>
+        </g>
+        <g transform="translate(404 404)"><rect width="74" height="74" rx="12" fill="#1f1c14" stroke="#f4c95d" stroke-width="2"/><rect x="22" y="22" width="30" height="30" rx="4" fill="none" stroke="#f4c95d" stroke-width="2"/><path d="M30 8v14M44 8v14M30 52v14M44 52v14M8 30h14M8 44h14M52 30h14M52 44h14" stroke="#f4c95d" stroke-width="2"/><text x="37" y="96" fill="#f4c95d" font-family="Inter,sans-serif" font-size="13" font-weight="600" text-anchor="middle">TPM 2.0</text></g>
+      </svg>
+    </div>
+    <div class="reveal">
+      <span class="eyebrow"><i></i>How it works</span>
+      <h2>One connection per computer. Every request re-checked. Nothing trusted by location.</h2>
+      <p class="sub" style="margin-bottom:24px">The gateway is your only server: device registry, policy, trust engine, message store and audit log. It relays traffic between computers, but files between colleagues, messages and calls are sealed end to end by the devices themselves.</p>
+      <div class="ltext">
+        <div class="lrow"><i style="background:var(--sky)"></i><div><b>Transport</b><span>QUIC over UDP, TLS 1.3 with hybrid X25519MLKEM768; the gateway's certificate is pinned by every device, no public CA is trusted.</span></div></div>
+        <div class="lrow"><i style="background:var(--teal)"></i><div><b>Session</b><span>SGCP mutual authentication with X25519 + ML-KEM-1024 and Ed25519 + ML-DSA-87, bound to the TLS session; ZTSL streams with AES-256-GCM and ratcheting keys.</span></div></div>
+        <div class="lrow"><i style="background:var(--coral)"></i><div><b>End to end</b><span>Device-to-device files, messages and calls get their own post-quantum keys; the gateway relays ciphertext only.</span></div></div>
+        <div class="lrow"><i style="background:var(--gold)"></i><div><b>Hardware</b><span>A key that never leaves the TPM signs a fresh challenge on every connection. A stolen password or a copied profile is not enough.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="why">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow"><i></i>Why it matters</span><h2>The business case</h2><p class="sub">Regulated organisations move their most sensitive data through tools never built for it: email attachments, USB sticks, consumer chat, file-sharing links. Latticeway replaces that patchwork with one platform you own, a regulator can inspect, and that stays secure when quantum computers arrive.</p></div>
+    <div class="pairs">
+      <div class="pair reveal"><div class="p"><h4>Harvest now, decrypt later</h4><p>Traffic recorded today can be broken by a future quantum computer. Loan files and defence documents stay sensitive for decades.</p></div><div class="arrow">→</div><div class="a"><h4>Post-quantum from day one</h4><p>Hybrid classical and post-quantum key exchange and signatures on every connection (NIST FIPS 203 ML-KEM, FIPS 204 ML-DSA), so recorded traffic stays protected even if one family of algorithms falls.</p></div></div>
+      <div class="pair reveal"><div class="p"><h4>Data leaking through side channels</h4><p>Files and decisions travel by email, personal messengers and removable media, outside any audit.</p></div><div class="arrow">→</div><div class="a"><h4>One controlled, audited channel</h4><p>Only enrolled devices send or receive. File types and sizes are enforced centrally. Every transfer, message, notice and call is recorded: who, to whom, what, when.</p></div></div>
+      <div class="pair reveal"><div class="p"><h4>Stolen credentials and lost laptops</h4><p>In most systems a password or a copied profile is enough to impersonate a user.</p></div><div class="arrow">→</div><div class="a"><h4>Hardware-bound access, instant revocation</h4><p>The device key never leaves the TPM. Revoking a device cuts its sessions on the next request and removes it from every call room at once.</p></div></div>
+      <div class="pair reveal"><div class="p"><h4>Proving controls to auditors</h4><p>Supervisors expect strong encryption, authentication, logging and traceability (for example PCI DSS requirements 4 and 10, SWIFT CSP, ISO 27001, DORA, RBI cyber-security directions).</p></div><div class="arrow">→</div><div class="a"><h4>Evidence, not assertions</h4><p>An HMAC-chained audit log anyone can verify offline, a software bill of materials, monitoring and encrypted backups. Compliance stays the organisation's responsibility; Latticeway supplies the technical controls.</p></div></div>
+      <div class="pair reveal"><div class="p"><h4>Sovereignty and isolated networks</h4><p>Government and defence cannot route data through a vendor cloud; some networks have no internet.</p></div><div class="arrow">→</div><div class="a"><h4>Runs entirely on your infrastructure</h4><p>No telemetry, no licence server, no run-time dependency on the outside world. Works on air-gapped networks with one UDP port.</p></div></div>
+      <div class="pair reveal"><div class="p"><h4>Too many tools</h4><p>A file portal, a secure messenger and a calling product, each with its own enrolment, admin and audit.</p></div><div class="arrow">→</div><div class="a"><h4>One enrolment, one console, one audit trail</h4><p>Files, device-to-device transfers, notices, messages and calls share the same device identity, policy engine and log.</p></div></div>
+    </div>
+    <div class="who">
+      <div class="reveal"><span class="t">Banks and financial institutions</span><h4>Branch to back office</h4><p>Statements, KYC scans, loan files and reconciliations arrive with a signed receipt per file. Treasury calls and dealing-room chat stay inside the bank.</p></div>
+      <div class="reveal"><span class="t">Government and defence</span><h4>Need-to-know, offline-capable</h4><p>Transfers need the named recipient's acceptance. Rooms admit only enrolled devices with the code. The inner layer uses the algorithms NSA's CNSA 2.0 specifies.</p></div>
+      <div class="reveal"><span class="t">IT and security teams</span><h4>Operable, not just secure</h4><p>Self-service sign-up with approval, signed notices to every device, live trust scores, health exit codes, Prometheus metrics, backups and secret-free support bundles.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="head center reveal"><span class="eyebrow"><i></i>Features</span><h2>Everything a regulated team needs to exchange information</h2><p class="sub">All of it ships in the Latticeway Gateway (with its Console) and the Latticeway Client, and is tested end to end over real QUIC and HTTPS.</p></div>
+    <div class="feats" id="feats"></div>
+  </div>
+</section>
+
+<section class="alt" id="flows">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow"><i></i>Flows</span><h2>Exactly what happens, step by step</h2><p class="sub">These are the sequences the software performs; the 3D model at the top plays the same steps.</p></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Flows"></div>
+    <div class="timeline" id="timeline" role="tabpanel"></div>
+    <div class="sees">
+      <div class="reveal"><h4>Files to the organisation</h4><div class="y">The file: the gateway is the recipient</div></div>
+      <div class="reveal"><h4>Files between colleagues</h4><div class="y">Sender, recipient, name, size, bytes</div><div class="n">Never the content</div></div>
+      <div class="reveal"><h4>Messages</h4><div class="y">Sender, recipient, time, size, delivery</div><div class="n">Never the text</div></div>
+      <div class="reveal"><h4>Calls and chat</h4><div class="y">Room, members, call on/off, sizes</div><div class="n">Never voice, chat, files or keys</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="tech">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow"><i></i>Technology</span><h2>Technical implementation</h2><p class="sub">Rust throughout (no <code>unsafe</code> outside the C interface), QUIC via quinn, rustls and AWS-LC cryptography; Tauri desktop apps under a strict content security policy.</p></div>
+    <div class="tech">
+      <div class="ctab reveal">
+        <div><b>Transport</b><span>QUIC + TLS 1.3, X25519MLKEM768 only, no 0-RTT, certificate pinned by SHA-256</span></div>
+        <div><b>Handshake</b><span>SGCP: X25519 + ML-KEM-1024, Ed25519 + ML-DSA-87, transcript-bound, bound to the TLS exporter</span></div>
+        <div><b>Channels</b><span>ZTSL: AES-256-GCM, nonce = IV ⊕ sequence; ratchet every 2<sup>20</sup> frames or 600 s, old keys erased; HMAC state chain</span></div>
+        <div><b>Voice</b><span>AES-256-GCM per datagram, 4096-packet replay window, epoch ratchet</span></div>
+        <div><b>Files</b><span>SHA-384 Merkle tree with index- and count-bound leaves; signed manifest and receipt</span></div>
+        <div><b>Messages</b><span>Per-message hybrid KEM → HKDF → AES-256-GCM; sender signature; signed receipts; gateway-signed notices</span></div>
+        <div><b>Device</b><span>ECDSA P-256 inside the TPM 2.0 (Platform Crypto Provider), non-exportable</span></div>
+        <div><b>At rest</b><span>PBKDF2-HMAC-SHA-384 (600 000) + AES-256-GCM key files; fresh salt per write; DPAPI for the service; encrypted backups</span></div>
+        <div><b>Audit</b><span>HMAC-SHA-384 chain per log, verifiable offline</span></div>
+      </div>
+      <div class="reveal">
+        <h3 style="margin:0 0 12px;font-size:19px">Protocol stack</h3>
+        <div class="stack">
+          <div class="sl t"><b>QUIC + TLS 1.3</b><code>UDP · X25519MLKEM768 · pinned</code></div>
+          <div class="sl s"><b>SGCP handshake → ZTSL streams</b><code>one stream per request</code></div>
+          <div class="svcs">
+            <div class="svc h"><b>Device proof</b><code>svc 6 · 0x07xx</code></div>
+            <div class="svc"><b>Control</b><code>svc 1 · heartbeats</code></div>
+            <div class="svc"><b>ZTOP</b><code>svc 2 · 0x03xx</code></div>
+            <div class="svc e"><b>ZTOP Direct</b><code>svc 5 · 0x06xx</code></div>
+            <div class="svc e"><b>VoQUIC</b><code>svc 4 · 0x05xx</code></div>
+            <div class="svc e"><b>Messages</b><code>svc 7 · 0x08xx</code></div>
+          </div>
+        </div>
+<pre><span class="c"># code layout</span>
+shared/   zt-core  zt-sgcp  zt-ztsl  zt-ztop  zt-voquic  zt-common
+server/   zt-server (gateway, portal, messages, ops)   console
+client/   zt-client (TPM key, messages, calls)          desktop
+bindings/ zt-ffi (C)   zt-py (Python)</pre>
+      </div>
+    </div>
+    <div class="mini">
+      <div class="reveal"><h4>Async and bounded</h4><p>One Tokio task per connection and per stream; semaphores bound connections and handshakes; locks never held across awaits; clean, coded shutdown.</p></div>
+      <div class="reveal"><h4>Crash-safe state</h4><p>Configuration, registry, capsules, message store and sign-ups are written atomically; the registry keeps a last good copy; sign-ups are locked across processes.</p></div>
+      <div class="reveal"><h4>Tested end to end</h4><p>Decoder and primitive tests, adversarial tests (relays, bit flips, replays, forgeries), end-to-end tests for every flow, GUI command tests, and a real-TPM test.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="security">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow"><i></i>Security model</span><h2>What it is built to stop</h2><p class="sub">Network attackers may read, change, replay and redirect traffic; enrolled devices may misbehave; insiders may try to edit logs; a future quantum adversary may record traffic today. Endpoint operating systems are not assumed trustworthy.</p></div>
+    <div class="threats">
+      <div class="reveal"><span class="x">Record now, decrypt later</span><p>Two independent hybrid PQ layers on every hop, a third end to end</p></div>
+      <div class="reveal"><span class="x">A fake gateway</span><p>Pinned certificate plus pinned gateway identity in a signed capsule</p></div>
+      <div class="reveal"><span class="x">Relayed or replayed sessions</span><p>Handshake bound to the TLS exporter; strict sequence; keyed state chain</p></div>
+      <div class="reveal"><span class="x">Stolen password or copied profile</span><p>TPM-held device key signing a fresh challenge per connection</p></div>
+      <div class="reveal"><span class="x">Strangers enrolling</span><p>Work-email domains, emailed code, administrator approval, one-time keys</p></div>
+      <div class="reveal"><span class="x">Malicious files</span><p>Name validation, type deny-list, executable detection by content, size limits</p></div>
+      <div class="reveal"><span class="x">Reading messages at the gateway</span><p>Encrypted on the sender's device; the gateway stores ciphertext</p></div>
+      <div class="reveal"><span class="x">Resource exhaustion</span><p>Connection, handshake, stream, room, rate and frame limits with timeouts</p></div>
+      <div class="reveal"><span class="x">Audit tampering</span><p>HMAC chain per log, verified at start-up and on demand</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="deploy">
+  <div class="wrap deploy">
+    <div class="diagram reveal">
+      <svg viewBox="0 0 640 380" role="img" aria-label="Deployment: remote staff and branch offices reach the gateway over the internet through NAT on UDP 7443; head office reaches it over the LAN; the gateway also offers the enrolment site and local metrics">
+        <g font-family="Inter,sans-serif" font-size="13" fill="#eef2f8">
+          <rect x="20" y="40" width="150" height="56" rx="10" fill="#141a24" stroke="#9fd0ff"/><text x="95" y="65" text-anchor="middle" font-weight="600">Remote staff</text><text x="95" y="83" text-anchor="middle" fill="#a8b2c4" font-size="11.5">home · 4G</text>
+          <rect x="20" y="130" width="150" height="56" rx="10" fill="#141a24" stroke="#9fd0ff"/><text x="95" y="155" text-anchor="middle" font-weight="600">Branch office</text><text x="95" y="173" text-anchor="middle" fill="#a8b2c4" font-size="11.5">internet</text>
+          <rect x="20" y="270" width="150" height="56" rx="10" fill="#141a24" stroke="#5b8cff"/><text x="95" y="295" text-anchor="middle" font-weight="600">Head office</text><text x="95" y="313" text-anchor="middle" fill="#a8b2c4" font-size="11.5">LAN</text>
+          <rect x="250" y="88" width="96" height="72" rx="10" fill="#0f131b" stroke="#2f3b50"/><text x="298" y="120" text-anchor="middle" font-weight="600">NAT</text><text x="298" y="138" text-anchor="middle" fill="#a8b2c4" font-size="11.5">UDP 7443</text>
+          <rect x="420" y="150" width="190" height="100" rx="14" fill="#18223a" stroke="#5b8cff" stroke-width="2"/><text x="515" y="186" text-anchor="middle" font-weight="700" font-size="15">lwgateway</text><text x="515" y="207" text-anchor="middle" fill="#a8b2c4" font-size="11.5">10.20.0.15:7443</text><text x="515" y="226" text-anchor="middle" fill="#a8b2c4" font-size="11.5">Windows service · systemd</text>
+          <rect x="420" y="282" width="190" height="34" rx="8" fill="#141a24" stroke="#f4c95d" stroke-opacity=".6"/><text x="515" y="304" text-anchor="middle" font-size="12">enrolment site · TCP 8443</text>
+          <rect x="420" y="96" width="190" height="34" rx="8" fill="#141a24" stroke="#2f3b50"/><text x="515" y="118" text-anchor="middle" font-size="12" fill="#a8b2c4">metrics · 127.0.0.1:9478</text>
+        </g>
+        <g fill="none" stroke-width="2"><path d="M170 68C215 68 220 112 250 112" stroke="#9fd0ff"/><path d="M170 158C215 158 220 136 250 136" stroke="#9fd0ff"/><path d="M346 124C390 124 380 180 420 184" stroke="#9fd0ff"/><path d="M170 298C300 298 330 222 420 222" stroke="#5b8cff"/></g>
+        <g fill="#ff7d5c"><circle r="4"><animateMotion dur="3s" repeatCount="indefinite" path="M170 68C215 68 220 112 250 112"/></circle><circle r="4"><animateMotion dur="3.6s" repeatCount="indefinite" path="M346 124C390 124 380 180 420 184"/></circle><circle r="4" fill="#5b8cff"><animateMotion dur="3.2s" repeatCount="indefinite" path="M170 298C300 298 330 222 420 222"/></circle></g>
+      </svg>
+    </div>
+    <div class="reveal">
+      <span class="eyebrow"><i></i>Deployment</span>
+      <h2>One gateway. One UDP port.</h2>
+      <p class="sub" style="margin-bottom:22px">Put the gateway in your data centre or DMZ. Computers reach it from the office LAN or the internet, and use whichever address answers first.</p>
+      <div class="dl">
+        <div><b>Gateway</b><span>Windows Server (service) or Linux (systemd), UDP 7443</span></div>
+        <div><b>Devices</b><span>Windows 10/11 with TPM 2.0; dial out only</span></div>
+        <div><b>Addresses</b><span><code>local_addrs</code> and <code>public_addr</code>, both in every capsule</span></div>
+        <div><b>Enrolment</b><span>Optional HTTPS sign-up site; CA certificate and SMTP relay in production</span></div>
+        <div><b>Monitoring</b><span><code>health</code> exit codes, Prometheus <code>/metrics</code>, JSON logs</span></div>
+        <div><b>Backup</b><span>Encrypted under a separate passphrase; verified restore</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="status">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow"><i></i>Version 1.0.0</span><h2>Where it stands</h2><p class="sub">Engineered to production standards and tested end to end. The items on the right are required before handling live customer data.</p></div>
+    <div class="status">
+      <div class="done reveal"><h3>Done <span>shipped in 1.0.0</span></h3><ul>
+        <li>Gateway, Console and Client for Windows; Linux gateway packaging</li>
+        <li>Files, device-to-device files, calls and chat, messages and notices</li>
+        <li>Enrolment website with approval and one-time keys</li>
+        <li>TPM-bound device keys proven on every connection</li>
+        <li>LAN and internet addresses with parallel dialling</li>
+        <li>Health, metrics, logs, backups, support bundles, upgrades</li>
+        <li>Software bill of materials and third-party notices</li>
+      </ul></div>
+      <div class="next reveal"><h3>Next <span>before production</span></h3><ul>
+        <li>TPM key attestation: EK certificate chain and attestation-key activation (design ready)</li>
+        <li>Independent cryptographic review and penetration test</li>
+        <li>Code-signed installers; FIPS 140-3 validated build where required</li>
+        <li>Hardware-bound keys on Linux and macOS clients</li>
+        <li>HSM custody for gateway keys; MDM or EDR posture signals</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap start">
+    <div class="reveal">
+      <span class="eyebrow"><i></i>Get started</span>
+      <h2>Build it and try it on one PC</h2>
+      <p class="sub">Windows with Rust 1.89+, CMake and the Tauri CLI.</p>
+<pre>cargo build --release -p zt-server -p zt-client -p zt-ffi
+cd server\console;  cargo tauri build   <span class="c"># Gateway Console</span>
+cd client\desktop;  cargo tauri build   <span class="c"># Latticeway Client</span>
+cargo test --workspace</pre>
+<pre><span class="c"># three PowerShell windows</span>
+demo\server.ps1 -Reset -Portal
+demo\client.ps1
+demo\client.ps1 -Name teller-02</pre>
+    </div>
+    <div class="reveal">
+      <h3 style="font-size:19px;margin:0 0 14px">Documentation</h3>
+      <div class="docs" id="docs">
+        <a data-p="README.md"><b>README</b><span>Product guide: features, deployment, configuration, troubleshooting</span><em>→</em></a>
+        <a data-p="docs/DESIGN.md"><b>Design</b><span>Protocols, key schedule, frames, opcodes, services</span><em>→</em></a>
+        <a data-p="docs/OPERATIONS.md"><b>Operations</b><span>Files, configuration reference, services, lifecycle tasks</span><em>→</em></a>
+        <a data-p="docs/SECURITY.md"><b>Security</b><span>Threat model, controls, pre-production checklist</span><em>→</em></a>
+        <a data-p="RELEASE-NOTES.md"><b>Release notes</b><span>1.0.0 contents, upgrade steps, known limitations</span><em>→</em></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="final">
+  <div class="wrap reveal">
+    <h2>Private by design. Post-quantum by default.</h2>
+    <p class="sub" style="margin:0 auto">Run Latticeway on your own infrastructure and keep your organisation's files, messages and calls under your control.</p>
+    <div class="cta"><a class="btn pri" href="#start">Get started</a><a class="btn" id="repo-btn" href="#start">View the source</a></div>
+  </div>
+</div>
+
+<footer><div class="wrap"><span>Latticeway 1.0.0 · post-quantum secure communication for regulated organisations</span><span>Compliance and certification remain the deploying organisation's responsibility.</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+  // Set this to the repository address after publishing to GitHub, e.g. "https://github.com/you/latticeway".
+  const REPO_URL = "https://github.com/sripad2020/Latticeway";
+  const $ = (id) => document.getElementById(id);
+  if (REPO_URL) {
+    $("repo-btn").href = REPO_URL;
+    document.querySelectorAll("#docs a").forEach((a) => (a.href = REPO_URL + "/blob/main/" + a.dataset.p));
+  } else {
+    document.querySelectorAll("#docs a").forEach((a) => (a.href = "#start"));
+  }
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const nav = $("nav");
+  const onScroll = () => nav.classList.toggle("solid", scrollY > 30);
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+  const watchReveal = () => document.querySelectorAll(".reveal:not(.in)").forEach((el) => io.observe(el));
+
+  const I = {
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/>',
+    swap: '<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
+    phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+    msg: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    user: '<circle cx="10" cy="8" r="4"/><path d="M3 20c.8-3.6 3.6-6 7-6s6.2 2.4 7 6M18 8v6M15 11h6"/>',
+    chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    shield: '<path d="M12 3 4.5 6v5.6c0 4.6 3.1 8.4 7.5 9.4 4.4-1 7.5-4.8 7.5-9.4V6z"/><path d="m9 12 2 2 4-4"/>',
+    gauge: '<path d="M4.2 17.5a9 9 0 1 1 15.6 0"/><path d="m12 13 3.5-4"/>',
+  };
+  const FEATS = [
+    ["file", "ZTOP", "Files to the organisation", "Signed by the device, verified chunk by chunk against a SHA-384 Merkle tree, checked for disguised programs by content, stored atomically, and acknowledged with a receipt signed by the gateway."],
+    ["swap", "ZTOP Direct", "Files between colleagues", "The gateway checks policy and asks the recipient. On acceptance the two devices run their own post-quantum session; the receipt is signed by the recipient's device. Content never visible to the gateway."],
+    ["phone", "VoQUIC", "Calls and chat", "Group and private calls, whispers, signed chat history and file sharing, end-to-end encrypted. Error correction, congestion control, Wi-Fi to 4G migration and seat resume for poor links."],
+    ["msg", "Messages", "Notices and secure messages", "Gateway-signed notices with delivery and read confirmation per device. Person-to-person messages encrypted on the sender's PC, delivered even after the recipient was offline, with signed receipts."],
+    ["user", "Enrolment website", "Self-service, approved access", "Work-email sign-up with a 6-digit code, administrator approval, then a client download and a one-time key that enrols one computer within 72 hours."],
+    ["chip", "Device binding", "Hardware-bound computers", "The device key is created inside the TPM 2.0 and cannot be exported. Every connection signs a fresh challenge with it before anything else opens."],
+    ["globe", "Addresses", "Office and internet", "Capsules carry the LAN and internet addresses; devices dial both in parallel and keep the first to answer. One installation, at a desk or at home."],
+    ["shield", "Zero-trust core", "Policy on every request", "Each new stream re-checks enrolment, revocation, expiry, granted service, policy and trust score (0 to 100; below 70 heartbeats only, below 40 the session closes)."],
+    ["gauge", "Operations", "Built to be run", "Windows service and systemd, rotating logs, health exit codes, Prometheus metrics, encrypted backup and verified restore, secret-free support bundles, configuration migration."],
+  ];
+  $("feats").innerHTML = FEATS.map(([i, tag, t, d]) => `<div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[i]}</svg></div><span class="tag">${tag}</span><h3>${t}</h3><p>${d}</p></div>`).join("");
+  document.querySelectorAll("#feats .feat").forEach((el) => {
+    el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(); el.style.setProperty("--mx", e.clientX - r.left + "px"); el.style.setProperty("--my", e.clientY - r.top + "px"); });
+  });
+
+  const FLOWS = {
+    "Enrolment": [["Sign up", "Name and work email on the organisation's HTTPS enrolment site; only allowed domains, rate-limited."], ["Confirm the email", "A 6-digit code valid 10 minutes, stored only as an HMAC tag; 5 wrong tries end it."], ["Approval", "An administrator approves in the Console with the services to grant, or rejects with a reason. Audited."], ["Download and key", "The person's page offers the installer and a one-time key with the site address, a token and the certificate fingerprint."], ["Enrol the computer", "Identity and TPM key are created; the signed request goes over HTTPS with the certificate pinned; a gateway-signed capsule comes back."]],
+    "Every connection": [["Dial", "QUIC to the LAN address and, 250 ms later, the internet address; the first to complete wins."], ["TLS 1.3", "Hybrid X25519MLKEM768; the certificate must match the SHA-256 pinned in the capsule."], ["SGCP", "Hybrid key exchange and mutual hybrid signatures, bound to the TLS exporter so they cannot be relayed."], ["Device proof", "32 random bytes from the gateway, signed in the TPM with the session and peer ids. Nothing else opens before."], ["Live", "Heartbeats feed the trust score; every new stream is authorised again."]],
+    "File to a colleague": [["Request", "The sender asks to send a named file and size to a named colleague."], ["Policy", "Both granted file transfer? Type and size allowed? Recipient online?"], ["Offer", "The recipient sees who is sending what and accepts within 2 minutes, or declines."], ["End to end", "The devices run their own SGCP inside the relayed stream, bound to transfer, sender and recipient, then a signed, Merkle-verified ZTOP transfer."], ["Receipt", "Signed by the recipient's device; the gateway logs who, whom, name, size and bytes relayed."]],
+    "Offline message": [["Encrypt locally", "The sender fetches the recipient's signed mailbox key, runs a hybrid KEM to it, encrypts with AES-256-GCM and signs."], ["Hold", "The gateway checks sender, policy and quota and stores only ciphertext, for up to 30 days."], ["Deliver", "When the recipient connects, it is pushed, verified and decrypted on their computer."], ["Receipts", "Signed 'delivered' and 'read' receipts return to the sender."]],
+    "Revocation": [["Revoke", "One click in the Console or lwgateway revoke."], ["Cut off", "New streams fail at once; open sessions close within a heartbeat; the device leaves every call room."], ["Recorded", "Both actions in the audit log; the device must enrol again to return."]],
+  };
+  const tabs = $("tabs"), tl = $("timeline");
+  const showFlow = (name) => {
+    tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.f === name)));
+    const st = FLOWS[name];
+    tl.style.setProperty("--n", st.length);
+    tl.innerHTML = st.map(([t, d], i) => `<div class="step"><div class="dot">${i + 1}</div><div><h4>${t}</h4><p>${d}</p></div></div>`).join("");
+  };
+  tabs.innerHTML = Object.keys(FLOWS).map((k) => `<button role="tab" data-f="${k}">${k}</button>`).join("");
+  tabs.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showFlow(b.dataset.f); });
+  showFlow("Enrolment");
+  watchReveal();
+
+  const MODES = {
+    enrol: { label: "Enrolment", steps: [
+      { t: "Sign up on the enrolment website", d: "Priya opens the organisation's HTTPS sign-up site with her work email. Only allowed domains are accepted.", from: "web", to: "gw", layers: ["tls"], color: 0x9fd0ff },
+      { t: "Confirm the emailed code", d: "A 6-digit code, valid 10 minutes and stored only as an HMAC tag, proves she controls the mailbox.", from: "gw", to: "web", layers: ["tls"], color: 0x9fd0ff },
+      { t: "Administrator approves", d: "In the Gateway Console the administrator grants files and messages. Nothing downloads or enrols before this.", at: "gw", pulse: 0x5b8cff },
+      { t: "Device key created in the TPM", d: "The client generates post-quantum identity keys and an ECDSA key inside the TPM 2.0, which can never leave the chip.", at: "d0", pulse: 0xf4c95d, layers: ["tpm"] },
+      { t: "Enrol with the one-time key", d: "The request, signed by identity and TPM key, goes over HTTPS with the certificate pinned. A gateway-signed capsule comes back; the key is used up.", from: "d0", to: "gw", back: true, layers: ["tls", "tpm"], color: 0xf4c95d },
+    ]},
+    connect: { label: "Connect", steps: [
+      { t: "Dial LAN and internet together", d: "QUIC to the office address and, 250 ms later, the internet address. Whichever completes first is kept.", from: "d3", to: "gw", layers: ["tls"], color: 0x9fd0ff },
+      { t: "TLS 1.3, hybrid post-quantum", d: "X25519MLKEM768; the gateway's certificate must match the one pinned in the capsule. No public CA is trusted.", from: "gw", to: "d3", layers: ["tls"], color: 0x9fd0ff },
+      { t: "SGCP mutual authentication", d: "X25519 + ML-KEM-1024 and Ed25519 + ML-DSA-87 over the transcript, bound to the TLS session so it cannot be relayed.", from: "d3", to: "gw", back: true, layers: ["tls", "ztsl"], color: 0x5b8cff },
+      { t: "Device proof from the TPM", d: "The gateway sends 32 random bytes; the TPM signs them with the session id. Until it verifies, every other request is refused.", from: "gw", to: "d3", back: true, layers: ["tls", "ztsl", "tpm"], color: 0xf4c95d },
+      { t: "Connected, trust 80", d: "Heartbeats raise or lower the trust score; every new stream is authorised again.", at: "d3", pulse: 0x5b8cff, link: "d3" },
+    ]},
+    upload: { label: "File upload", steps: [
+      { t: "Signed manifest", d: "A SHA-384 Merkle tree and a signed manifest with name, size and root. The gateway checks the type policy first.", from: "d1", to: "gw", layers: ["tls", "ztsl"], color: 0x5b8cff },
+      { t: "Chunks in ZTSL frames", d: "AES-256-GCM frames with strict sequence numbers and ratcheting keys; a dropped or replayed frame ends the transfer.", from: "d1", to: "gw", stream: 5, layers: ["tls", "ztsl"], color: 0x5b8cff },
+      { t: "Verified and stored", d: "The Merkle root is recomputed, executables are refused by content, and the file is stored atomically.", at: "gw", pulse: 0x5b8cff },
+      { t: "Signed receipt", d: "A receipt signed by the gateway comes back and is verified before the client reports success.", from: "gw", to: "d1", layers: ["tls", "ztsl"], color: 0x5b8cff },
+    ]},
+    direct: { label: "Colleague file", steps: [
+      { t: "Ask the gateway", d: "Priya asks to send loan-88213.txt to Bob. Both granted? Type and size allowed? Bob online?", from: "d0", to: "gw", layers: ["tls", "ztsl"], color: 0x5b8cff },
+      { t: "Bob is asked", d: "Bob sees who is sending what and accepts; declining or silence for 2 minutes cancels it.", from: "gw", to: "d4", back: true, layers: ["tls", "ztsl"], color: 0x5b8cff },
+      { t: "Their own post-quantum session", d: "A second SGCP handshake between the devices inside the relayed stream. The gateway relays ciphertext it cannot read.", from: "d0", to: "d4", via: "gw", layers: ["tls", "ztsl", "e2e"], color: 0xff7d5c },
+      { t: "File and signed receipt", d: "Signed manifest, Merkle-verified chunks, and a receipt signed by Bob's device. The log records who, whom, name and size, never content.", from: "d0", to: "d4", via: "gw", stream: 4, layers: ["tls", "ztsl", "e2e"], color: 0xff7d5c },
+    ]},
+    message: { label: "Offline message", steps: [
+      { t: "Encrypted on the sender's PC", d: "Priya's client runs X25519 + ML-KEM-1024 to Bob's signed mailbox key, encrypts with AES-256-GCM and signs.", at: "d0", pulse: 0xff7d5c, layers: ["e2e"] },
+      { t: "Held by the gateway as ciphertext", d: "Bob is offline. The gateway checks the sender and quota and stores only ciphertext.", from: "d0", to: "gw", layers: ["tls", "ztsl", "e2e"], color: 0xff7d5c, hold: true },
+      { t: "Bob connects; it is delivered", d: "On his next connection the gateway pushes it; his client verifies Priya's signature and decrypts.", from: "gw", to: "d5", layers: ["tls", "ztsl", "e2e"], color: 0xff7d5c },
+      { t: "Signed read receipt", d: "Bob's device signs 'delivered', then 'read'; Priya sees both.", from: "d5", to: "d0", via: "gw", layers: ["tls", "ztsl"], color: 0x5b8cff },
+    ]},
+    call: { label: "Call", steps: [
+      { t: "Join a room", d: "A signed introduction bound to the gateway-attested identity; pairwise post-quantum keys; only enrolled devices with the code join.", from: "d2", to: "gw", layers: ["tls", "ztsl"], color: 0x5b8cff },
+      { t: "Voice as encrypted datagrams", d: "Opus in QUIC datagrams, AES-256-GCM per packet with a replay window, relayed only between members of the call.", from: "d2", to: "d4", via: "gw", stream: 6, both: true, layers: ["tls", "ztsl", "e2e"], color: 0xff7d5c },
+      { t: "Chat and files in the room", d: "Signed chat history and file pipes, end to end; the gateway sees the room and sizes only.", from: "d4", to: "d2", via: "gw", layers: ["tls", "ztsl", "e2e"], color: 0xff7d5c },
+    ]},
+    revoke: { label: "Revoke", steps: [
+      { t: "A laptop is reported lost", d: "The administrator clicks Revoke in the Console. The registry changes at once.", at: "gw", pulse: 0xff6b6b },
+      { t: "Sessions cut, rooms left", d: "New streams fail immediately; the open session closes within a heartbeat; the device leaves every room.", at: "d3", pulse: 0xff6b6b, cut: "d3" },
+      { t: "Everything on record", d: "Both actions are in the HMAC-chained audit log; the device must enrol again to return.", at: "gw", pulse: 0x5b8cff },
+    ]},
+  };
+  let mode = "connect", step = 0, playing = !reduce, stepStart = performance.now();
+  const STEP_MS = 4400;
+  const modesEl = $("modes");
+  modesEl.innerHTML = Object.entries(MODES).map(([k, m]) => `<button type="button" data-k="${k}" aria-pressed="${k === mode}">${m.label}</button>`).join("");
+  let resetCut = () => {};
+  function caption() {
+    const st = MODES[mode].steps, s = st[step];
+    $("cap-n").textContent = `step ${step + 1} of ${st.length}`;
+    $("cap-k").textContent = String(step + 1).padStart(2, "0");
+    $("cap-t").textContent = s.t; $("cap-d").textContent = s.d;
+    const on = new Set(s.layers || []);
+    document.querySelectorAll("#chips .chip").forEach((x) => x.classList.toggle("on", on.has(x.dataset.l)));
+  }
+  modesEl.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    mode = b.dataset.k; step = 0; stepStart = performance.now(); resetCut();
+    modesEl.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    caption();
+  });
+  const go = (d) => { const n = MODES[mode].steps.length; step = (step + d + n) % n; if (step === 0) resetCut(); stepStart = performance.now(); caption(); };
+  $("b-next").onclick = () => go(1);
+  $("b-prev").onclick = () => go(-1);
+  const playBtn = () => { $("b-play").textContent = playing ? "❚❚" : "▶"; $("b-play").setAttribute("aria-label", playing ? "Pause" : "Play"); };
+  $("b-play").onclick = () => { playing = !playing; playBtn(); stepStart = performance.now(); };
+  playBtn(); caption();
+
+  const canvas = $("c"), labelsEl = $("labels");
+  let renderer = null;
+  if (typeof THREE !== "undefined") { try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { renderer = null; } }
+  if (!renderer) {
+    $("fallback").style.display = "block";
+    setInterval(() => { if (playing) go(1); }, STEP_MS);
+  } else {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x0b0e14, 18, 46);
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+    const world = new THREE.Group(); scene.add(world);
+    scene.add(new THREE.AmbientLight(0xc9d6ff, 0.55));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.85); sun.position.set(6, 12, 8); scene.add(sun);
+    const glow = new THREE.PointLight(0x5b8cff, 1.6, 26); glow.position.set(0, 3.5, 0); scene.add(glow);
+
+    const pts = [];
+    for (let x = -14; x <= 14; x += 2) for (let y = -6; y <= 8; y += 2) for (let z = -14; z <= 14; z += 2) pts.push(x, y, z);
+    const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    const latticePts = new THREE.Points(lg, new THREE.PointsMaterial({ color: 0x4b5f85, size: 0.08, transparent: true, opacity: 0.8 }));
+    world.add(latticePts);
+    const ls = [];
+    for (let x = -12; x <= 12; x += 4) for (let z = -12; z <= 12; z += 4) ls.push(x, -6, z, x, 8, z);
+    for (let y = -6; y <= 8; y += 4) for (let z = -12; z <= 12; z += 4) ls.push(-12, y, z, 12, y, z);
+    const llg = new THREE.BufferGeometry(); llg.setAttribute("position", new THREE.Float32BufferAttribute(ls, 3));
+    world.add(new THREE.LineSegments(llg, new THREE.LineBasicMaterial({ color: 0x1b2435, transparent: true, opacity: 0.6 })));
+
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(8.6, 96), new THREE.MeshBasicMaterial({ color: 0x111725, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+    disc.rotation.x = -Math.PI / 2; disc.position.y = -1.22; world.add(disc);
+    const ring = (r, c, o) => { const m = new THREE.Mesh(new THREE.RingGeometry(r - 0.025, r + 0.025, 128), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.y = -1.2; world.add(m); };
+    ring(4.2, 0x5b8cff, 0.5); ring(7.4, 0x9fd0ff, 0.4); ring(8.6, 0x9fd0ff, 0.12);
+
+    const mat = (c, e = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, metalness: 0.45, emissive: c, emissiveIntensity: e });
+    const gw = new THREE.Group();
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.18, 2.8, 6), mat(0x1c2538, 0.06)); gw.add(tower);
+    const bands = [];
+    for (const y of [0.75, 0.05, -0.65]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.1, 6, 1, true), mat(0x5b8cff, 0.9)); b.position.y = y; gw.add(b); bands.push(b); }
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.5), mat(0xff7d5c, 0.85)); core.position.y = 2.05; gw.add(core);
+    const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.025, 8, 64), mat(0x5b8cff, 1)); coreRing.position.y = 2.05; coreRing.rotation.x = Math.PI / 2; gw.add(coreRing);
+    gw.position.y = 0.2; world.add(gw);
+    const halo = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.62, 6), new THREE.MeshBasicMaterial({ color: 0x5b8cff, transparent: true, opacity: 0.2, side: THREE.DoubleSide }));
+    halo.rotation.x = -Math.PI / 2; halo.position.y = -1.15; world.add(halo);
+
+    const DEVICES = [
+      { id: "d0", name: "Priya · treasury", ring: 4.2, a: 205, lan: true },
+      { id: "d1", name: "Branch teller", ring: 4.2, a: 135, lan: true },
+      { id: "d2", name: "Head office", ring: 4.2, a: 320, lan: true },
+      { id: "d3", name: "Remote analyst", ring: 7.4, a: 70 },
+      { id: "d4", name: "Bob · field office", ring: 7.4, a: 8 },
+      { id: "d5", name: "Bob at home", ring: 7.4, a: 262 },
+      { id: "web", name: "Sign-up site", ring: 7.4, a: 165 },
+    ];
+    const nodes = { gw: { obj: gw, pos: new THREE.Vector3(0, 0.7, 0), label: "Latticeway gateway", cls: "gw", lift: 3.2 } };
+    for (const d of DEVICES) {
+      const g = new THREE.Group();
+      const rad = (d.a * Math.PI) / 180;
+      g.position.set(Math.cos(rad) * d.ring, -0.95, Math.sin(rad) * d.ring);
+      if (d.id === "web") {
+        const scr = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 0.06), mat(0x5d6c8a, 0.35)); scr.position.y = 0.62; g.add(scr);
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.22, 0.34, 12), mat(0x2a3448)); st.position.y = 0.06; g.add(st);
+      } else {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.07, 0.78), mat(0x2a3448)); g.add(base);
+        const scr = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.75, 0.05), mat(d.lan ? 0x3d6fe0 : 0x5d6c8a, 0.32)); scr.position.set(0, 0.4, -0.37); scr.rotation.x = -0.18; g.add(scr);
+        const chip = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.05, 0.17), mat(0xf4c95d, 0.6)); chip.position.set(0.4, 0.06, 0.2); g.add(chip);
+        g.userData.chip = chip;
+      }
+      g.lookAt(0, -0.95, 0);
+      world.add(g);
+      nodes[d.id] = { obj: g, pos: g.position.clone().add(new THREE.Vector3(0, 0.45, 0)), label: d.name, cls: "", lift: 0.75 };
+    }
+    const curve = (a, b, lift) => { const m = a.clone().lerp(b, 0.5); m.y += lift; return new THREE.QuadraticBezierCurve3(a.clone(), m, b.clone()); };
+    const links = {};
+    for (const d of DEVICES) {
+      const c = curve(nodes[d.id].pos, nodes.gw.pos, 1.3);
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(48)), new THREE.LineBasicMaterial({ color: d.lan ? 0x5b8cff : 0x9fd0ff, transparent: true, opacity: 0.22 }));
+      world.add(l); links[d.id] = { line: l, lan: d.lan };
+    }
+    resetCut = () => { for (const k in links) { links[k].line.material.color.set(links[k].lan ? 0x5b8cff : 0x9fd0ff); links[k].line.material.opacity = 0.22; } };
+
+    const packet = new THREE.Group();
+    const pCore = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 24), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    const shell = (r, c) => new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), new THREE.MeshBasicMaterial({ color: c, wireframe: true, transparent: true, opacity: 0.9 }));
+    const sh = { e2e: shell(0.25, 0xff7d5c), ztsl: shell(0.36, 0x5b8cff), tls: shell(0.48, 0x9fd0ff) };
+    const glint = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), new THREE.MeshBasicMaterial({ color: 0xf4c95d })); glint.position.set(0.6, 0.25, 0);
+    packet.add(pCore, sh.e2e, sh.ztsl, sh.tls, glint); world.add(packet);
+    const trail = [];
+    for (let i = 0; i < 6; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), new THREE.MeshBasicMaterial({ color: 0xff7d5c })); p.visible = false; world.add(p); trail.push(p); }
+    const pulse = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshBasicMaterial({ color: 0x5b8cff, transparent: true, opacity: 0, wireframe: true })); world.add(pulse);
+    const vault = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), new THREE.MeshBasicMaterial({ color: 0xff7d5c, wireframe: true })); vault.position.set(0, 3.1, 0); vault.visible = false; world.add(vault);
+
+    labelsEl.innerHTML = Object.entries(nodes).map(([k, n]) => `<span class="lbl ${n.cls}" id="lbl-${k}"></span>`).join("");
+    for (const [k, n] of Object.entries(nodes)) $("lbl-" + k).textContent = n.label;
+
+    let yaw = 0.75, pitch = 0.4, drag = null, auto = !reduce;
+    canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; canvas.setPointerCapture(e.pointerId); auto = false; });
+    canvas.addEventListener("pointermove", (e) => { if (!drag) return; yaw = drag.yaw + (e.clientX - drag.x) * 0.006; pitch = Math.max(0.12, Math.min(1.05, drag.pitch + (e.clientY - drag.y) * 0.004)); });
+    canvas.addEventListener("pointerup", () => { drag = null; });
+
+    let W = 1, H = 1, wide = true, copyRight = 0;
+    const copyEl = document.querySelector(".hero .copy");
+    const resize = () => {
+      W = canvas.clientWidth; H = canvas.clientHeight; wide = innerWidth > 900;
+      renderer.setSize(W, H, false); camera.aspect = W / H;
+      if (wide) camera.setViewOffset(W, H, -W * 0.27, H * 0.03, W, H); else camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+      copyRight = wide ? copyEl.getBoundingClientRect().right - canvas.getBoundingClientRect().left + 16 : 0;
+    };
+    const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
+
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+    const v = new THREE.Vector3();
+    let last = performance.now(), visible = true;
+    const vis = new IntersectionObserver((es) => (visible = es[0].isIntersecting)); vis.observe(canvas);
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min(64, now - last); last = now;
+      let t = (now - stepStart) / STEP_MS;
+      if (t >= 1) { if (playing) { go(1); t = 0; } else t = 1; }
+      $("bar").style.width = Math.min(100, t * 100) + "%";
+      if (!visible) return;
+      const cur = MODES[mode].steps[step];
+      if (auto) yaw += dt * 0.00005;
+      const dist = wide ? 21 : 24;
+      camera.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist + 1, Math.cos(yaw) * Math.cos(pitch) * dist);
+      camera.lookAt(0, 0.4, 0);
+      const p = reduce ? 1 : Math.min(1, t / 0.75);
+      core.rotation.y += dt * 0.0015; coreRing.rotation.z += dt * 0.001; latticePts.rotation.y += dt * 0.00002;
+      bands.forEach((b, i) => (b.material.emissiveIntensity = 0.55 + 0.35 * Math.sin(now / 500 + i)));
+      const L = new Set(cur.layers || []);
+      sh.tls.visible = L.has("tls"); sh.ztsl.visible = L.has("ztsl"); sh.e2e.visible = L.has("e2e"); glint.visible = L.has("tpm");
+      sh.tls.rotation.y += dt * 0.001; sh.ztsl.rotation.x += dt * 0.0013; sh.e2e.rotation.z += dt * 0.0016; glint.rotation.y += dt * 0.004;
+      pCore.material.color.set(cur.color || 0xffffff);
+      trail.forEach((x) => (x.visible = false)); vault.visible = false; pulse.material.opacity = 0;
+      if (cur.from) {
+        packet.visible = true;
+        const a = nodes[cur.from].pos, b = nodes[cur.to].pos;
+        const path = cur.via ? [curve(a, nodes[cur.via].pos, 1.5), curve(nodes[cur.via].pos, b, 1.5)] : [curve(a, b, 1.7)];
+        const at = (q) => (path.length === 1 ? path[0].getPoint(q) : q < 0.5 ? path[0].getPoint(q * 2) : path[1].getPoint((q - 0.5) * 2));
+        let q = ease(p);
+        if (cur.back && p >= 1) q = 1 - ease(Math.min(1, (t - 0.75) / 0.25));
+        packet.position.copy(at(q));
+        if (cur.hold && p >= 1) { vault.visible = true; vault.rotation.y += dt * 0.002; packet.visible = false; }
+        if (cur.stream) for (let i = 0; i < cur.stream; i++) { const off = (now / 900 + i / cur.stream) % 1; trail[i].visible = true; trail[i].material.color.set(cur.color || 0xff7d5c); trail[i].position.copy(at(cur.both && i % 2 ? 1 - off : off)); }
+      } else packet.visible = false;
+      if (cur.at) {
+        const k = Math.min(1, t / 0.6);
+        pulse.position.copy(nodes[cur.at].pos); pulse.scale.setScalar(0.4 + k * 1.8);
+        pulse.material.color.set(cur.pulse || 0x5b8cff); pulse.material.opacity = (1 - k) * 0.8;
+        const chip = nodes[cur.at].obj.userData.chip;
+        if (chip) chip.material.emissiveIntensity = L.has("tpm") ? 1.3 + Math.sin(now / 120) * 0.4 : 0.6;
+      }
+      if (cur.cut) { links[cur.cut].line.material.color.set(0xff6b6b); links[cur.cut].line.material.opacity = 0.8 * (1 - Math.min(1, t)); }
+      if (cur.link) links[cur.link].line.material.opacity = 0.7;
+      halo.material.opacity = cur.at === "gw" ? 0.55 + 0.3 * Math.sin(now / 200) : 0.2;
+      renderer.render(scene, camera);
+      for (const [k, n] of Object.entries(nodes)) {
+        v.copy(n.pos); v.y += n.lift; v.project(camera);
+        const el = $("lbl-" + k);
+        const lx = (v.x * 0.5 + 0.5) * W;
+        el.style.display = v.z < 1 ? "" : "none";
+        el.style.opacity = lx < copyRight ? "0" : "1";
+        el.style.transform = `translate(${lx}px, ${(-v.y * 0.5 + 0.5) * H}px) translate(-50%,-50%)`;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+}
+</script>
+</body>
+</html>

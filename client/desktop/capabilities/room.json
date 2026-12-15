@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "room",
+  "description": "VoQUIC room windows: core APIs (events, IPC channels) only. No file-system or shell access; saving files uses the browser file picker.",
+  "windows": ["room-*"],
+  "permissions": ["core:default"]
+}

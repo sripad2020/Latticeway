@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Latticeway access</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z" fill="currentColor"/><path d="m11 16 3.5 3.5L21.5 12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="brand">Latticeway access</span>
+    <span class="org" id="org"></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <ol class="steps" id="steps" aria-label="Progress">
+    <li data-s="1">Your details</li>
+    <li data-s="2">Confirm email</li>
+    <li data-s="3">Approval</li>
+    <li data-s="4">Install and enrol</li>
+  </ol>
+
+  <section class="card" id="v-signup" hidden>
+    <h1>Request access</h1>
+    <p class="lead">Sign up with your work email. After you confirm it, your IT administrators review the request. Once approved you can download the Latticeway Client and enrol one computer.</p>
+    <form id="f-signup" novalidate>
+      <label for="name">Full name</label>
+      <input id="name" name="name" autocomplete="name" required maxlength="100">
+      <label for="email">Work email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+      <p class="hint" id="domains"></p>
+      <label for="dept">Department or team <span class="opt">(optional)</span></label>
+      <input id="dept" name="dept" maxlength="100">
+      <button class="primary" type="submit">Continue</button>
+      <p class="err" id="e-signup" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="card" id="v-verify" hidden>
+    <h1>Confirm your email</h1>
+    <p class="lead">We sent a 6-digit code to <b id="v-email"></b>. It is valid for <span id="v-min">10</span> minutes.</p>
+    <form id="f-verify" novalidate>
+      <label for="code">Verification code</label>
+      <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required class="code">
+      <button class="primary" type="submit">Confirm</button>
+      <button class="link" type="button" id="resend">Send a new code</button>
+      <p class="err" id="e-verify" role="alert"></p>
+      <p class="ok" id="m-verify" role="status"></p>
+    </form>
+  </section>
+
+  <section class="card" id="v-pending" hidden>
+    <h1>Waiting for approval</h1>
+    <p class="lead">Thank you, <span class="who"></span>. Your email address is confirmed and your request is with your IT administrators.</p>
+    <p>You will receive an email when it has been reviewed. You can also keep this page open or bookmark it; it updates by itself.</p>
+    <div class="pulse" aria-hidden="true"></div>
+  </section>
+
+  <section class="card" id="v-approved" hidden>
+    <h1>You are approved</h1>
+    <p class="lead">Install the Latticeway Client on the computer you will use, then enrol it with your one-time key.</p>
+    <div class="do">
+      <div class="n">1</div>
+      <div>
+        <h2>Download and install the client</h2>
+        <p>Windows 10 or 11 with TPM 2.0. The client creates a key inside this computer's security chip, so your access works only on this computer.</p>
+        <button class="primary" id="dl">Download the Latticeway Client</button>
+        <p class="hint" id="dl-none" hidden>The installer is not on this server; your IT department will provide it.</p>
+      </div>
+    </div>
+    <div class="do">
+      <div class="n">2</div>
+      <div>
+        <h2>Enrol with your key</h2>
+        <p>Open the client, create your profile, choose <b>Enrol with a key</b> and paste:</p>
+        <div class="key"><code id="key"></code><button id="copy" class="small">Copy</button></div>
+        <p class="hint">Works once, on one computer, until <b id="until"></b>. Do not share it.</p>
+      </div>
+    </div>
+    <p class="svc">Access granted: <span id="svcs"></span></p>
+  </section>
+
+  <section class="card" id="v-done" hidden>
+    <h1>Enrolment complete</h1>
+    <p class="lead">This request was used to enrol a computer<span id="done-at"></span>. Open the Latticeway Client on that computer to connect.</p>
+    <p>Need another computer? Ask your IT administrators.</p>
+  </section>
+
+  <section class="card" id="v-rejected" hidden>
+    <h1>Request not approved</h1>
+    <p class="lead">Your IT administrators did not approve this request.</p>
+    <p id="reason"></p>
+    <button class="link" id="again1">Start a new request</button>
+  </section>
+
+  <section class="card" id="v-expired" hidden>
+    <h1 id="x-title">This link has expired</h1>
+    <p class="lead" id="x-text"></p>
+    <button class="link" id="again2">Start a new request</button>
+  </section>
+
+  <p class="foot">Access is protected end to end with post-quantum cryptography. Every request, approval and enrolment is recorded in a tamper-evident audit log.</p>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

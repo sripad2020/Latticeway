@@ -1,0 +1,23 @@
+[package]
+name = "zt-common"
+description = "Shared gateway/client code: QUIC and TLS setup, enrollment documents, identity loading, service messages"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zt-core = { path = "../zt-core" }
+zt-ztsl = { path = "../zt-ztsl" }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs", "log"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12", "logging", "prefer-post-quantum"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+rustls-pemfile = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+hex = "0.4"
+base64 = "0.22"
+aws-lc-rs = "1.19"
+zeroize = "1.9"
+rpassword = "7"

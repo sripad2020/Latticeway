@@ -1,0 +1,32 @@
+[package]
+name = "zt-console"
+description = "Latticeway Gateway Console: desktop administration for the gateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "zt-console"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+zt-server = { path = "../zt-server" }
+zt-common = { path = "../../shared/zt-common" }
+zt-core = { path = "../../shared/zt-core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+parking_lot = "0.12"
+zeroize = "1.9"
+tracing = "0.1"
+
+[dev-dependencies]
+tauri = { version = "2", features = ["test"] }
+zt-client = { path = "../../client/zt-client", default-features = false }

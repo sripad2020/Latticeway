@@ -1,0 +1,57 @@
+/* Gateway Console: administrative accent is gold on navy. */
+:root { --accent: #c9a45c; }
+
+.gw-head { display: flex; gap: 18px; align-items: center; padding: 20px 22px; }
+.gw-head .gw-ico { width: 48px; height: 48px; border-radius: 12px; background: var(--navy-900); color: var(--accent); display: grid; place-items: center; flex: none; }
+.gw-head .gw-name { font-family: var(--font-display); font-size: 19px; font-weight: 650; }
+.gw-head .gw-sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.gw-head .gw-meta { margin-left: auto; display: grid; grid-template-columns: repeat(3, auto); gap: 6px 28px; font-size: 12.5px; }
+.gw-head .gw-meta .k { color: var(--muted); font-weight: 500; }
+.gw-head .gw-meta .v { font-weight: 600; color: var(--text); }
+
+.crypto-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 20px; border-bottom: 1px solid var(--border); }
+.crypto-row:last-child { border-bottom: 0; }
+.crypto-row .ico { width: 30px; height: 30px; border-radius: 8px; background: var(--success-soft); color: var(--success); display: grid; place-items: center; flex: none; }
+.crypto-row .ico svg.icon { width: 16px; height: 16px; }
+.crypto-row .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+.crypto-row .v { font-weight: 600; font-size: 13.5px; }
+.crypto-row .n { font-size: 12px; color: var(--muted); }
+
+.toolbar { display: flex; gap: 10px; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.toolbar .search { width: 300px; }
+.toolbar .grow { flex: 1; }
+
+.svc-state { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+.svc-state .big { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-3); color: var(--muted); flex: none; }
+.svc-state .big.on { background: var(--success-soft); color: var(--success); }
+.svc-state .big.off { background: var(--neutral-soft); color: var(--muted); }
+.svc-state .big.warn { background: var(--warning-soft); color: var(--warning); }
+
+.ev-title { display: flex; align-items: center; gap: 9px; font-weight: 600; white-space: nowrap; }
+.ev-dot { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none; background: var(--surface-3); color: var(--text-2); }
+.ev-dot svg.icon { width: 14px; height: 14px; }
+.ev-dot.success { background: var(--success-soft); color: var(--success); }
+.ev-dot.warning { background: var(--warning-soft); color: var(--warning); }
+.ev-dot.danger { background: var(--danger-soft); color: var(--danger); }
+.ev-dot.info { background: var(--primary-soft); color: var(--primary); }
+.audit-table td { vertical-align: top; }
+.audit-table td.time { white-space: nowrap; color: var(--text-2); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+
+.request-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; background: var(--surface-2); display: flex; flex-direction: column; gap: 12px; }
+.enroll-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.help-list { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; }
+.help-list .hi { display: flex; gap: 12px; }
+.help-list .hi .n { width: 22px; height: 22px; border-radius: 50%; background: var(--navy-900); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex: none; }
+.help-list .hi .t { font-weight: 600; font-size: 13px; }
+.help-list .hi .d { color: var(--muted); font-size: 12.5px; }
+
+.settings-section dl { padding: 4px 0; }
+.ext-list { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Notices and sign-ups */
+.pick-list { display: grid; gap: 6px; max-height: 220px; overflow: auto; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
+.pick-list label { gap: 8px; }
+.pick-list[hidden] { display: none; }
+.notice-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.notice-item summary { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; cursor: pointer; }
+.notice-item summary .cell-main { flex: 1 1 200px; }
