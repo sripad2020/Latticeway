@@ -2,6 +2,8 @@
 
 **Self-hosted, post-quantum, zero-trust communication: files, messages, calls and persistent application queues between enrolled devices and a gateway you run yourself.**
 
+**Measured results:** [RESULTS.md](RESULTS.md). The journal appends in 0.1 µs. A device → backend → device round trip over post-quantum QUIC takes about 180–400 µs median. Cut connections and restarts lost nothing and duplicated nothing.
+
 > **Project status.** Latticeway is an open-source engineering project. It has not been independently audited, certified or deployed in production; treat its protocols as new until reviewed (see [section 11](#11-security-and-project-status)). Benchmarks were measured on a laptop and are described with their method.
 
 Latticeway connects an organisation's enrolled devices through a gateway that it runs itself. Staff send files to the organisation's back office, send files to each other, and hold calls and chats. Every device is enrolled and verified, every connection uses post-quantum cryptography, every request is checked against policy, and every action is recorded in a tamper-evident audit log. Nothing depends on a cloud service.
