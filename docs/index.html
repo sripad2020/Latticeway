@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latticeway</title>
-<meta name="claude:search" content="Product site for Latticeway, a self-hosted post-quantum secure communication platform for banks and government. A full-screen interactive 3D lattice plays each flow (enrolment, connection, file transfer, device-to-device file, offline message, call, revocation) with step captions, followed by layered encryption rings, business case, feature cards, tabbed flow timelines, protocol stack, security model and deployment diagram. Dark, polished technical product page.">
-<meta name="description" content="Latticeway: self-hosted, post-quantum secure files, messages and calls for regulated organisations. Every device verified, every connection post-quantum, every action audited.">
+<meta name="claude:search" content="Product site for Latticeway, a self-hosted, open-source post-quantum secure communication project. A full-screen interactive 3D lattice plays each flow (enrolment, connection, file transfer, device-to-device file, offline message, call, revocation) with step captions, followed by layered encryption rings, business case, feature cards, tabbed flow timelines, protocol stack, security model and deployment diagram. Dark, polished technical product page.">
+<meta name="description" content="Latticeway: self-hosted, open-source, post-quantum secure files, messages, calls and queues. Every device verified, every connection post-quantum, every action audited.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -305,18 +305,18 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
 
 <section class="alt" id="why">
   <div class="wrap">
-    <div class="head reveal"><span class="eyebrow"><i></i>Why it matters</span><h2>The business case</h2><p class="sub">Regulated organisations move their most sensitive data through tools never built for it: email attachments, USB sticks, consumer chat, file-sharing links. Latticeway replaces that patchwork with one platform you own, a regulator can inspect, and that stays secure when quantum computers arrive.</p></div>
+    <div class="head reveal"><span class="eyebrow"><i></i>Why it matters</span><h2>The business case</h2><p class="sub">Sensitive data often moves through tools never built for it: email attachments, USB sticks, consumer chat, file-sharing links. Latticeway explores replacing that patchwork with one system you run and inspect yourself, designed to stay secure when quantum computers arrive.</p></div>
     <div class="pairs">
-      <div class="pair reveal"><div class="p"><h4>Harvest now, decrypt later</h4><p>Traffic recorded today can be broken by a future quantum computer. Loan files and defence documents stay sensitive for decades.</p></div><div class="arrow">→</div><div class="a"><h4>Post-quantum from day one</h4><p>Hybrid classical and post-quantum key exchange and signatures on every connection (NIST FIPS 203 ML-KEM, FIPS 204 ML-DSA), so recorded traffic stays protected even if one family of algorithms falls.</p></div></div>
+      <div class="pair reveal"><div class="p"><h4>Harvest now, decrypt later</h4><p>Traffic recorded today can be broken by a future quantum computer. Contracts, medical and personal records stay sensitive for decades.</p></div><div class="arrow">→</div><div class="a"><h4>Post-quantum from day one</h4><p>Hybrid classical and post-quantum key exchange and signatures on every connection (NIST FIPS 203 ML-KEM, FIPS 204 ML-DSA), so recorded traffic stays protected even if one family of algorithms falls.</p></div></div>
       <div class="pair reveal"><div class="p"><h4>Data leaking through side channels</h4><p>Files and decisions travel by email, personal messengers and removable media, outside any audit.</p></div><div class="arrow">→</div><div class="a"><h4>One controlled, audited channel</h4><p>Only enrolled devices send or receive. File types and sizes are enforced centrally. Every transfer, message, notice and call is recorded: who, to whom, what, when.</p></div></div>
       <div class="pair reveal"><div class="p"><h4>Stolen credentials and lost laptops</h4><p>In most systems a password or a copied profile is enough to impersonate a user.</p></div><div class="arrow">→</div><div class="a"><h4>Hardware-bound access, instant revocation</h4><p>The device key never leaves the TPM. Revoking a device cuts its sessions on the next request and removes it from every call room at once.</p></div></div>
-      <div class="pair reveal"><div class="p"><h4>Proving controls to auditors</h4><p>Supervisors expect strong encryption, authentication, logging and traceability (for example PCI DSS requirements 4 and 10, SWIFT CSP, ISO 27001, DORA, RBI cyber-security directions).</p></div><div class="arrow">→</div><div class="a"><h4>Evidence, not assertions</h4><p>An HMAC-chained audit log anyone can verify offline, a software bill of materials, monitoring and encrypted backups. Compliance stays the organisation's responsibility; Latticeway supplies the technical controls.</p></div></div>
-      <div class="pair reveal"><div class="p"><h4>Sovereignty and isolated networks</h4><p>Government and defence cannot route data through a vendor cloud; some networks have no internet.</p></div><div class="arrow">→</div><div class="a"><h4>Runs entirely on your infrastructure</h4><p>No telemetry, no licence server, no run-time dependency on the outside world. Works on air-gapped networks with one UDP port.</p></div></div>
+      <div class="pair reveal"><div class="p"><h4>Showing what happened</h4><p>Security teams need strong encryption, authentication, logging and traceability they can check for themselves.</p></div><div class="arrow">→</div><div class="a"><h4>Evidence, not assertions</h4><p>An HMAC-chained audit log anyone can verify offline, a software bill of materials, monitoring and encrypted backups. Latticeway supplies technical controls only and makes no compliance claims.</p></div></div>
+      <div class="pair reveal"><div class="p"><h4>Self-hosting and isolated networks</h4><p>Some teams cannot route data through a vendor cloud; some networks have no internet.</p></div><div class="arrow">→</div><div class="a"><h4>Runs entirely on your infrastructure</h4><p>No telemetry, no licence server, no run-time dependency on the outside world. Works on air-gapped networks with one UDP port.</p></div></div>
       <div class="pair reveal"><div class="p"><h4>Too many tools</h4><p>A file portal, a secure messenger and a calling product, each with its own enrolment, admin and audit.</p></div><div class="arrow">→</div><div class="a"><h4>One enrolment, one console, one audit trail</h4><p>Files, device-to-device transfers, notices, messages and calls share the same device identity, policy engine and log.</p></div></div>
     </div>
     <div class="who">
-      <div class="reveal"><span class="t">Banks and financial institutions</span><h4>Branch to back office</h4><p>Statements, KYC scans, loan files and reconciliations arrive with a signed receipt per file. Treasury calls and dealing-room chat stay inside the bank.</p></div>
-      <div class="reveal"><span class="t">Government and defence</span><h4>Need-to-know, offline-capable</h4><p>Transfers need the named recipient's acceptance. Rooms admit only enrolled devices with the code. The inner layer uses the algorithms NSA's CNSA 2.0 specifies.</p></div>
+      <div class="reveal"><span class="t">Offices and central teams</span><h4>Sites to head office</h4><p>Documents arrive with a signed receipt per file. Internal calls and chat stay on your own gateway. Applications get persistent, acknowledged queues to backend systems.</p></div>
+      <div class="reveal"><span class="t">Sensitive teams</span><h4>Need-to-know, offline-capable</h4><p>Transfers need the named recipient's acceptance. Rooms admit only enrolled devices with the code. The inner layer uses ML-KEM-1024, ML-DSA-87, AES-256 and SHA-384.</p></div>
       <div class="reveal"><span class="t">IT and security teams</span><h4>Operable, not just secure</h4><p>Self-service sign-up with approval, signed notices to every device, live trust scores, health exit codes, Prometheus metrics, backups and secret-free support bundles.</p></div>
     </div>
   </div>
@@ -324,7 +324,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
 
 <section id="features">
   <div class="wrap">
-    <div class="head center reveal"><span class="eyebrow"><i></i>Features</span><h2>Everything a regulated team needs to exchange information</h2><p class="sub">All of it ships in the Latticeway Gateway (with its Console) and the Latticeway Client, and is tested end to end over real QUIC and HTTPS.</p></div>
+    <div class="head center reveal"><span class="eyebrow"><i></i>Features</span><h2>Everything a team needs to exchange information securely</h2><p class="sub">All of it ships in the Latticeway Gateway (with its Console) and the Latticeway Client, and is tested end to end over real QUIC and HTTPS.</p></div>
     <div class="feats" id="feats"></div>
   </div>
 </section>
@@ -439,7 +439,7 @@ bindings/ zt-ffi (C)   zt-py (Python)</pre>
 
 <section class="alt" id="status">
   <div class="wrap">
-    <div class="head reveal"><span class="eyebrow"><i></i>Version 1.0.0</span><h2>Where it stands</h2><p class="sub">Engineered to production standards and tested end to end. The items on the right are required before handling live customer data.</p></div>
+    <div class="head reveal"><span class="eyebrow"><i></i>Version 1.0.0</span><h2>Where it stands</h2><p class="sub">An open-source project, tested end to end but not independently audited or deployed in production. The items on the right would be required before any real-world use.</p></div>
     <div class="status">
       <div class="done reveal"><h3>Done <span>shipped in 1.0.0</span></h3><ul>
         <li>Gateway, Console and Client for Windows; Linux gateway packaging</li>
@@ -497,7 +497,7 @@ demo\client.ps1 -Name teller-02</pre>
   </div>
 </div>
 
-<footer><div class="wrap"><span>Latticeway 1.0.0 · post-quantum secure communication for regulated organisations</span><span>Compliance and certification remain the deploying organisation's responsibility.</span></div></footer>
+<footer><div class="wrap"><span>Latticeway 1.0.0 · open-source post-quantum secure communication</span><span>Not independently audited. No compliance or certification claims.</span></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -588,7 +588,7 @@ demo\client.ps1 -Name teller-02</pre>
       { t: "Signed receipt", d: "A receipt signed by the gateway comes back and is verified before the client reports success.", from: "gw", to: "d1", layers: ["tls", "ztsl"], color: 0x5b8cff },
     ]},
     direct: { label: "Colleague file", steps: [
-      { t: "Ask the gateway", d: "Priya asks to send loan-88213.txt to Bob. Both granted? Type and size allowed? Bob online?", from: "d0", to: "gw", layers: ["tls", "ztsl"], color: 0x5b8cff },
+      { t: "Ask the gateway", d: "Priya asks to send contract-88213.txt to Bob. Both granted? Type and size allowed? Bob online?", from: "d0", to: "gw", layers: ["tls", "ztsl"], color: 0x5b8cff },
       { t: "Bob is asked", d: "Bob sees who is sending what and accepts; declining or silence for 2 minutes cancels it.", from: "gw", to: "d4", back: true, layers: ["tls", "ztsl"], color: 0x5b8cff },
       { t: "Their own post-quantum session", d: "A second SGCP handshake between the devices inside the relayed stream. The gateway relays ciphertext it cannot read.", from: "d0", to: "d4", via: "gw", layers: ["tls", "ztsl", "e2e"], color: 0xff7d5c },
       { t: "File and signed receipt", d: "Signed manifest, Merkle-verified chunks, and a receipt signed by Bob's device. The log records who, whom, name and size, never content.", from: "d0", to: "d4", via: "gw", stream: 4, layers: ["tls", "ztsl", "e2e"], color: 0xff7d5c },
@@ -680,7 +680,7 @@ demo\client.ps1 -Name teller-02</pre>
     halo.rotation.x = -Math.PI / 2; halo.position.y = -1.15; world.add(halo);
 
     const DEVICES = [
-      { id: "d0", name: "Priya · treasury", ring: 4.2, a: 205, lan: true },
+      { id: "d0", name: "Priya · operations", ring: 4.2, a: 205, lan: true },
       { id: "d1", name: "Branch teller", ring: 4.2, a: 135, lan: true },
       { id: "d2", name: "Head office", ring: 4.2, a: 320, lan: true },
       { id: "d3", name: "Remote analyst", ring: 7.4, a: 70 },

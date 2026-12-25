@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Latticeway Gateway - Linux installer (systemd distributions: RHEL/Rocky/Alma 8+, Ubuntu 22.04+, Debian 12+, SLES 15+).
 #
-#   sudo ./install.sh --name gw-1.bank.example --public-addr gw-1.bank.example:7443 [--listen 0.0.0.0:7443]
+#   sudo ./install.sh --name gw-1.example.org --public-addr gw-1.example.org:7443 [--listen 0.0.0.0:7443]
 #
 # Installs /opt/latticeway/lwgateway, creates the `lwgateway` system user, initialises
 # /var/lib/latticeway/gw (first install only), stores the key passphrase in

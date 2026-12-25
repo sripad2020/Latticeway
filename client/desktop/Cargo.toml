@@ -1,6 +1,6 @@
 [package]
 name = "zt-desktop"
-description = "Latticeway Client: desktop application for bank staff"
+description = "Latticeway Client: desktop application for staff devices"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

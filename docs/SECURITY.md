@@ -35,7 +35,7 @@ It does not assume that endpoint operating systems are trustworthy. A compromise
 | Enrolment by outsiders | Website: work-email domains only, emailed code (HMAC-stored, limited attempts, expiry), administrator approval before any download or key; one-time keys valid for one computer and a limited time; per-address rate limits; everything audited |
 | Enrolment key interception | The key works once; the client pins the website's certificate from the key; the capsule is checked against the device's own identity and TPM key |
 | Reading or forging messages at the gateway | Messages encrypted on the sender's device to the recipient's mailbox key (hybrid post-quantum KEM) and signed by the sender; the gateway stores ciphertext; mailbox keys signed by their device; notices signed by the gateway identity; receipts signed by the recipient |
-| Memory-safety bugs | Rust; `unsafe` is forbidden outside the C ABI crate |
+| Memory-safety bugs | Rust; `unsafe` is confined to small, commented modules: the C ABI, the memory-mapped journal and doorbell, and Windows API calls (TPM, DPAPI, job objects) |
 
 ## Verification performed
 
@@ -88,9 +88,9 @@ It does not assume that endpoint operating systems are trustworthy. A compromise
 * **Contents.** Only what audit.log holds: identities, addresses, event metadata and file hashes. No keys, message text or file contents.
 * **Isolation.** The managed media driver runs as a child process in a job object (killed with the gateway), with its own directory under the gateway folder; the gateway never waits for it (bounded queues, counted drops).
 
-## Required before production use in a bank
+## Required before any real-world use
 
-This package is engineered to production standards, but it has not been independently assessed. These items are the deploying institution's responsibility and must be completed before handling customer data:
+Latticeway has not been independently assessed, certified or deployed in production. Anyone considering real-world use would have to complete these items first:
 
 1. **Independent review.** Get a cryptographic design review and a penetration test from a qualified third party. Treat the protocols as new until reviewed.
 2. **FIPS mode, if required.** Build AWS-LC in FIPS mode (`aws-lc-rs` feature `fips`; needs CMake, Go and NASM; remove the prebuilt-NASM setting in `.cargo/config.toml`) and confirm the validated module version with your compliance team.

@@ -79,10 +79,10 @@ fn administrator_workflow_through_ipc() {
     let gw_dir = root.join("gateway");
     let ctx = ui.ok(
         "create_gateway",
-        json!({"dir": gw_dir, "name": "gw-ipc.bank.internal", "listen": "127.0.0.1:0", "publicAddr": "127.0.0.1:1", "passphrase": PASS}),
+        json!({"dir": gw_dir, "name": "gw-ipc.example.internal", "listen": "127.0.0.1:0", "publicAddr": "127.0.0.1:1", "passphrase": PASS}),
     );
     assert_eq!(ctx["unlocked"], true);
-    assert_eq!(ctx["gateway"]["name"], "gw-ipc.bank.internal");
+    assert_eq!(ctx["gateway"]["name"], "gw-ipc.example.internal");
     assert_eq!(ctx["gateway"]["fingerprint"].as_str().unwrap().len(), 64);
 
     // Lab setting for this test: devices use software keys instead of a TPM.
@@ -169,11 +169,11 @@ fn administrator_workflow_through_ipc() {
         "ops_restore",
         json!({"from": bk, "dir": root.join("restored"), "passphrase": "backup-passphrase-1"}),
     );
-    assert_eq!(r["gateway"], "gw-ipc.bank.internal");
+    assert_eq!(r["gateway"], "gw-ipc.example.internal");
     assert!(root.join("restored").join("clients.json").exists());
 
     let cfg = ui.ok("config_view", json!({}));
-    assert_eq!(cfg["server"]["name"], "gw-ipc.bank.internal");
+    assert_eq!(cfg["server"]["name"], "gw-ipc.example.internal");
     assert_eq!(cfg["security"]["require_pq_tls"], true);
 
     // Stop cleanly; the status file reports it.

@@ -27,7 +27,7 @@ mod tests {
 
     #[test]
     fn host_names() {
-        validate_hostname("gw-1.bank.example").unwrap();
+        validate_hostname("gw-1.example.org").unwrap();
         assert!(validate_hostname("").is_err());
         assert!(validate_hostname("-bad.example").is_err());
         assert!(validate_hostname("bad..example").is_err());

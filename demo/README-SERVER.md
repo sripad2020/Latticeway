@@ -13,7 +13,7 @@ For the IT / security team that runs the gateway. The full guide is `README.md` 
 ## Install
 
 1. Run the Console setup on the gateway host (a DMZ server reachable on one UDP port).
-2. *Create a new gateway*: name, **listen** `0.0.0.0:7443`, **public address** `gw.yourbank.example:7443` (what staff devices will dial; use a DNS name), passphrase.
+2. *Create a new gateway*: name, **listen** `0.0.0.0:7443`, **public address** `gw.example.org:7443` (what staff devices will dial; use a DNS name), passphrase.
 3. *Gateway service* → *Install service* (run the Console as Administrator).
 4. Network: allow **UDP 7443** inbound on the host firewall, forward **UDP** 7443 on the perimeter NAT to this host, publish the DNS name.
 5. *Configuration → Addresses devices use*: add the gateway's **LAN address** (for example `10.20.0.15:7443`). Devices try it and the internet address together, so the same installation works in the office and at home.
@@ -22,7 +22,7 @@ Command line instead of the Console:
 
 ```powershell
 $env:ZT_KEY_PASSPHRASE = '...'
-lwgateway init --dir C:\zt\gw --name gw-1.yourbank.example --listen 0.0.0.0:7443 --public-addr gw.yourbank.example:7443
+lwgateway init --dir C:\zt\gw --name gw-1.example.org --listen 0.0.0.0:7443 --public-addr gw.example.org:7443
 lwgateway service install -c C:\zt\gw\server.toml
 lwgateway service start
 New-NetFirewallRule -DisplayName "Latticeway Gateway" -Direction Inbound -Protocol UDP -LocalPort 7443 -Action Allow
@@ -57,7 +57,7 @@ Console → *Enrollment*: open the request the user sent, check that it has a **
 
 | Service | Grants |
 |---|---|
-| File transfer (`ztop`) | files to the bank, and files to/from colleagues' devices (end-to-end, recipient accepts) |
+| File transfer (`ztop`) | files to the gateway, and files to/from colleagues' devices (end-to-end, recipient accepts) |
 | Calls (`voquic`) | rooms with voice calls, chat and file sharing between devices |
 | Messages (`messages`) | end-to-end encrypted messages between people (notices from you reach every device regardless) |
 

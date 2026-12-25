@@ -505,12 +505,12 @@ mod tests {
     fn aead_roundtrip_and_tamper() {
         let s = Secret([7u8; SECRET_LEN]);
         let k = AeadKey::derive(&s).unwrap();
-        let mut buf = b"hello bank".to_vec();
+        let mut buf = b"hello test".to_vec();
         k.seal(5, b"hdr", &mut buf).unwrap();
         assert_eq!(buf.len(), 10 + AEAD_TAG_LEN);
         let mut good = buf.clone();
         k.open(5, b"hdr", &mut good).unwrap();
-        assert_eq!(good, b"hello bank");
+        assert_eq!(good, b"hello test");
         let mut wrong_seq = buf.clone();
         assert!(k.open(6, b"hdr", &mut wrong_seq).is_err());
         let mut wrong_aad = buf.clone();

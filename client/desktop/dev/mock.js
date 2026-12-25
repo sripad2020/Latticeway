@@ -5,7 +5,7 @@
   const now = Date.now();
   const listeners = {};
   const capsule = {
-    gateway: "gw-1.bank.internal", address: "gw-1.bank.internal:7443", gateway_peer_id: "zt1af9b974aaba38528d3065fb2d1766f0539bd1c33",
+    gateway: "gw-1.example.internal", address: "gw-1.example.internal:7443", gateway_peer_id: "zt1af9b974aaba38528d3065fb2d1766f0539bd1c33",
     services: ["ztop", "voquic", "messages"], issued_ms: now - 21 * 864e5, expires_ms: now + 9 * 864e5, require_pq_tls: true,
     addresses: ["10.0.4.20:7443", "gw-1.example.org:7443"], device_sha256: "4f1c9a0b7e22d5aa31c8e0f9b6d2471a5e3c90bb18f74d2c6a0e5b9d3f81c7a2",
   };
@@ -19,33 +19,33 @@
     device_key: "tpm", messaging: "ready",
   };
   const transfers = [
-    { id: 5, name: "loan-application-88213.pdf", path: "C:\\Users\\a.sharma\\Documents\\loan-application-88213.pdf", size: 18_452_112, done: 11_200_000, state: "sending", message: "Encrypting and sending", stored_name: "", started_ms: now - 4000, finished_ms: null },
-    { id: 4, name: "kyc-scan-front.jpg", path: "", size: 2_311_092, done: 0, state: "queued", message: "Waiting", stored_name: "", started_ms: now - 2000, finished_ms: null },
+    { id: 5, name: "contract-88213.pdf", path: "C:\\Users\\a.sharma\\Documents\\contract-88213.pdf", size: 18_452_112, done: 11_200_000, state: "sending", message: "Encrypting and sending", stored_name: "", started_ms: now - 4000, finished_ms: null },
+    { id: 4, name: "site-photo-01.jpg", path: "", size: 2_311_092, done: 0, state: "queued", message: "Waiting", stored_name: "", started_ms: now - 2000, finished_ms: null },
     { id: 3, name: "daily-cash-report.xlsx", path: "", size: 482_112, done: 482_112, state: "stored", message: "Delivered, receipt verified", stored_name: "daily-cash-report.xlsx", started_ms: now - 60000, finished_ms: now - 58000 },
     { id: 2, name: "setup-tool.exe", path: "", size: 1_204_224, done: 0, state: "rejected", message: "policy violation: file name rejected: file type not allowed", stored_name: "", started_ms: now - 90000, finished_ms: now - 89500 },
-    { id: 1, name: "branch-014-reconciliation.csv", path: "", size: 9_821_440, done: 9_821_440, state: "stored", message: "Delivered, receipt verified", stored_name: "branch-014-reconciliation (1).csv", started_ms: now - 300000, finished_ms: now - 296000 },
+    { id: 1, name: "site-014-report.csv", path: "", size: 9_821_440, done: 9_821_440, state: "stored", message: "Delivered, receipt verified", stored_name: "site-014-report (1).csv", started_ms: now - 300000, finished_ms: now - 296000 },
   ];
   const act = (m, tone, icon, title, detail) => ({ time_ms: now - m * 60000, tone, icon, title, detail });
   const activity = [
     act(0.2, "success", "fileCheck", "daily-cash-report.xlsx delivered", "Stored as daily-cash-report.xlsx; signed receipt verified"),
     act(1.5, "danger", "fileX", "setup-tool.exe rejected", "policy violation: file name rejected: file type not allowed"),
-    act(5, "success", "fileCheck", "branch-014-reconciliation.csv delivered", "Stored as branch-014-reconciliation (1).csv; signed receipt verified"),
-    act(62, "success", "link", "Connected to gw-1.bank.internal", "Post-quantum session 251128ed4e32"),
+    act(5, "success", "fileCheck", "site-014-report.csv delivered", "Stored as site-014-report (1).csv; signed receipt verified"),
+    act(62, "success", "link", "Connected to gw-1.example.internal", "Post-quantum session 251128ed4e32"),
     act(63, "warning", "wifiOff", "Connection lost", "connection closed: timed out"),
-    act(240, "success", "link", "Connected to gw-1.bank.internal", "Post-quantum session 9a01bb4c2e10"),
+    act(240, "success", "link", "Connected to gw-1.example.internal", "Post-quantum session 9a01bb4c2e10"),
   ];
   const inbox = [
     { id: "n1".padEnd(32, "0"), kind: "notice", peer: "", name: "IT department", title: "Planned maintenance tonight", text: "The gateway restarts at 22:00 for about five minutes. Save your work before then.", severity: "warning", require_ack: true, at_ms: now - 50 * 60000, read: false, acknowledged: false, status: "" },
-    { id: "m2".padEnd(32, "0"), kind: "in", peer: "zt17c1e0bd3aa91f8e2c4d00123456789abcdef0123", name: "treasury-ws-03", title: "", text: "The FX rates file is on its way to your device. Please confirm the totals before 16:00.", severity: "", require_ack: false, at_ms: now - 12 * 60000, read: false, acknowledged: false, status: "received" },
-    { id: "m1".padEnd(32, "0"), kind: "out", peer: "zt17c1e0bd3aa91f8e2c4d00123456789abcdef0123", name: "treasury-ws-03", title: "", text: "Branch 014 reconciliation is done; sending it to the gateway now.", severity: "", require_ack: false, at_ms: now - 30 * 60000, read: true, acknowledged: false, status: "read" },
+    { id: "m2".padEnd(32, "0"), kind: "in", peer: "zt17c1e0bd3aa91f8e2c4d00123456789abcdef0123", name: "ops-ws-03", title: "", text: "The quarterly figures file is on its way to your device. Please confirm the totals before 16:00.", severity: "", require_ack: false, at_ms: now - 12 * 60000, read: false, acknowledged: false, status: "received" },
+    { id: "m1".padEnd(32, "0"), kind: "out", peer: "zt17c1e0bd3aa91f8e2c4d00123456789abcdef0123", name: "ops-ws-03", title: "", text: "The site 014 report is done; sending it to the gateway now.", severity: "", require_ack: false, at_ms: now - 30 * 60000, read: true, acknowledged: false, status: "read" },
   ];
   const handlers = {
     messages_list: () => ({ items: inbox, unread: inbox.filter((i) => i.kind !== "out" && !i.read).length, online: true, can_message: true }),
     message_people: () => [
-      { peer: "zt17c1e0bd3aa91f8e2c4d00123456789abcdef0123", name: "treasury-ws-03", online: true, reachable: true },
+      { peer: "zt17c1e0bd3aa91f8e2c4d00123456789abcdef0123", name: "ops-ws-03", online: true, reachable: true },
       { peer: "zt1b2f9e117c3d84a6e09ab0123456789abcdef0123", name: "batch-recon-01", online: false, reachable: true },
     ],
-    message_send: ({ to, text }) => ({ id: "x".padEnd(32, "0"), kind: "out", peer: to, name: "treasury-ws-03", text, at_ms: Date.now(), status: "sent" }),
+    message_send: ({ to, text }) => ({ id: "x".padEnd(32, "0"), kind: "out", peer: to, name: "ops-ws-03", text, at_ms: Date.now(), status: "sent" }),
     message_read: ({ id }) => { const i = inbox.find((x) => x.id === id); if (i) i.read = true; },
     notice_ack: ({ id }) => { const i = inbox.find((x) => x.id === id); if (i) i.acknowledged = i.read = true; },
     device_info: () => ({ tpm_ok: true, tpm_error: null, kind: "tpm", fingerprint: capsule.device_sha256 }),

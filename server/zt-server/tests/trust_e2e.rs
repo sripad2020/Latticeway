@@ -352,7 +352,7 @@ async fn enrolment_portal() {
     assert_eq!(code, 400, "{v}");
     let (code, v) = post(
         "/api/signup",
-        json!({"name": "Dana Reyes", "email": "Dana.Reyes@example.com", "department": "Treasury"}),
+        json!({"name": "Dana Reyes", "email": "Dana.Reyes@example.com", "department": "Operations"}),
     )
     .await;
     assert_eq!(code, 200, "{v}");

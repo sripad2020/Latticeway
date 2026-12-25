@@ -150,9 +150,9 @@ async function openGateway(path) {
 
 function renderCreate(main) {
   const dir = h("input", { class: "input", placeholder: "C:\\Latticeway\\gateway" });
-  const name = h("input", { class: "input", placeholder: "gw-1.bank.internal" });
+  const name = h("input", { class: "input", placeholder: "gw-1.example.internal" });
   const listen = h("input", { class: "input", value: "0.0.0.0:7443" });
-  const pub = h("input", { class: "input", placeholder: "gw-1.bank.internal:7443" });
+  const pub = h("input", { class: "input", placeholder: "gw-1.example.internal:7443" });
   const pw = h("input", { class: "input", type: "password", autocomplete: "new-password" });
   const pw2 = h("input", { class: "input", type: "password", autocomplete: "new-password" });
   const sm = strengthMeter();
@@ -170,7 +170,7 @@ function renderCreate(main) {
   create.addEventListener("click", async () => {
     const problems = [];
     if (!dir.value.trim()) problems.push("Choose a folder.");
-    if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/i.test(name.value.trim())) problems.push("Gateway name must be a DNS-style name such as gw-1.bank.internal.");
+    if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/i.test(name.value.trim())) problems.push("Gateway name must be a DNS-style name such as gw-1.example.internal.");
     if (!/:\d+$/.test(listen.value.trim())) problems.push("Listen address must look like 0.0.0.0:7443.");
     if (!/:\d+$/.test(pub.value.trim())) problems.push("Public address must be host:port.");
     if (pw.value.length < 12) problems.push("The passphrase must be at least 12 characters.");

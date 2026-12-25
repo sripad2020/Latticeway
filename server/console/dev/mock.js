@@ -7,13 +7,13 @@
   const min = 60000;
   const peer = (s) => "zt1" + (s + "0123456789abcdef0123456789abcdef01234567").slice(0, 40);
   const gw = {
-    name: "gw-1.bank.internal", listen: "0.0.0.0:7443", public_addr: "gw-1.bank.internal:7443",
+    name: "gw-1.example.internal", listen: "0.0.0.0:7443", public_addr: "gw-1.example.internal:7443",
     peer_id: "zt1af9b974aaba38528d3065fb2d1766f0539bd1c33", fingerprint: "0cb9e2d568835fa27b54221bc13e6dc22ca5bd250e39ebbe6b8e2fca8c161260",
     require_pq_tls: true, dir: "D:\\Latticeway\\gateway",
   };
   const clients = [
     { peer_id: peer("4041f119f4295ce259f8"), name: "teller-014-01", services: ["ztop"], enrolled_ms: now - 21 * 864e5, expires_ms: now + 9 * 864e5, status: "active", device: "tpm", device_sha256: "4f1c9a0b7e22d5aa31c8e0f9b6d2471a5e3c90bb18f74d2c6a0e5b9d3f81c7a2" },
-    { peer_id: peer("7c1e0bd3aa91f8e2c4d0"), name: "treasury-ws-03", services: ["ztop", "voquic", "messages"], device: "tpm", enrolled_ms: now - 40 * 864e5, expires_ms: now + 4 * 864e5, status: "active" },
+    { peer_id: peer("7c1e0bd3aa91f8e2c4d0"), name: "ops-ws-03", services: ["ztop", "voquic", "messages"], device: "tpm", enrolled_ms: now - 40 * 864e5, expires_ms: now + 4 * 864e5, status: "active" },
     { peer_id: peer("b2f9e117c3d84a6e09ab"), name: "batch-recon-01", services: ["ztop", "messages"], device: "tpm", enrolled_ms: now - 12 * 864e5, expires_ms: now + 18 * 864e5, status: "active" },
     { peer_id: peer("e5a3c94d1f27b6080e3c"), name: "atm-mgmt-02", services: ["voquic"], device: "none", enrolled_ms: now - 5 * 864e5, expires_ms: now + 25 * 864e5, status: "active" },
     { peer_id: peer("19d7aa0c5e3f62b8d471"), name: "ops-laptop-17", services: ["ztop", "voquic"], enrolled_ms: now - 60 * 864e5, expires_ms: now + 2 * 864e5, status: "revoked", reason: "Device reported lost" },
@@ -21,7 +21,7 @@
   ];
   const sessions = [
     { session: "a1", peer_id: clients[0].peer_id, name: "teller-014-01", remote: "10.14.2.31:52811", since_ms: now - 142 * min, trust: 92.5, decision: "allow", streams: 214, device: "tpm" },
-    { session: "a2", peer_id: clients[1].peer_id, name: "treasury-ws-03", remote: "81.2.69.160:61002", since_ms: now - 47 * min, trust: 86, decision: "allow", streams: 1290, device: "tpm" },
+    { session: "a2", peer_id: clients[1].peer_id, name: "ops-ws-03", remote: "81.2.69.160:61002", since_ms: now - 47 * min, trust: 86, decision: "allow", streams: 1290, device: "tpm" },
     { session: "a3", peer_id: clients[2].peer_id, name: "batch-recon-01", remote: "10.9.0.12:50133", since_ms: now - 9 * min, trust: 80.5, decision: "allow", streams: 36, device: "tpm" },
     { session: "a4", peer_id: clients[3].peer_id, name: "atm-mgmt-02", remote: "172.20.4.9:49920", since_ms: now - 3 * min, trust: 58, decision: "degraded", streams: 12, device: "pending" },
   ];
@@ -34,8 +34,8 @@
     ev(6.1, "handshake_failed", { remote: "203.0.113.77:40112", reason: "authentication failed: client has been revoked" }),
     ev(9.0, "session_open", { peer_id: clients[2].peer_id, name: "batch-recon-01", remote: "10.9.0.12:50133" }),
     ev(15.0, "file_transfer", { peer_id: clients[0].peer_id, name: "invoice-4471.exe", size: 220144, rejected: "file type not allowed" }),
-    ev(21.0, "peer_transfer", { peer_id: clients[1].peer_id, from_peer: clients[1].peer_id, to_peer: clients[0].peer_id, name: "fx-rates.xlsx", size: 2311092 }),
-    ev(47.0, "session_open", { peer_id: clients[1].peer_id, name: "treasury-ws-03", remote: "10.2.8.104:61002" }),
+    ev(21.0, "peer_transfer", { peer_id: clients[1].peer_id, from_peer: clients[1].peer_id, to_peer: clients[0].peer_id, name: "quarterly-figures.xlsx", size: 2311092 }),
+    ev(47.0, "session_open", { peer_id: clients[1].peer_id, name: "ops-ws-03", remote: "10.2.8.104:61002" }),
     ev(142.0, "session_open", { peer_id: clients[0].peer_id, name: "teller-014-01", remote: "10.14.2.31:52811" }),
     ev(150.0, "server_start", { name: gw.name, listen: "0.0.0.0:7443", require_pq_tls: true }),
   ].map((r, i, a) => ({ ...r, seq: 4800 + a.length - i }));
@@ -69,7 +69,7 @@
     inspect_request: () => ({ name: "teller-021-04", peer_id: "zt13b9c02f7e1d48a56c0e9f2b7d41a3c8e6f9b1d27", created_ms: now - 18 * min, existing: null, device: "tpm", device_sha256: "9e0c2b7a41d3f58c6e1a0b9d7c3f2e4a5b6c7d8e9f0a1b2c3d4e5f60718293a4", policy_error: null }),
     portal_info: () => ({ enabled: true, listen: "0.0.0.0:8443", public_url: "https://enrol.example.org:8443", organisation: "Example Organisation", domains: ["example.org"], default_services: ["ztop", "messages"], mail_mode: "smtp", fingerprint: "7d2e41c09ab3f5e8d61c0b9a4e27f3d85c1a6b0e94d27c3f8a5b1e60d9c4f2a7", installer: true, installer_path: "D:\\Latticeway\\gateway\\portal\\Latticeway-Client-setup.exe", link_validity_hours: 72, outbox: "" }),
     portal_list: () => [
-      { id: "3f9a0c11d2e4b5a6978877665544332a", name: "Priya Nair", email: "priya.nair@example.org", department: "Treasury", ip: "81.2.69.160", created_ms: now - 22 * min, verified_ms: now - 20 * min, state: "pending", services: [] },
+      { id: "3f9a0c11d2e4b5a6978877665544332a", name: "Priya Nair", email: "priya.nair@example.org", department: "Operations", ip: "81.2.69.160", created_ms: now - 22 * min, verified_ms: now - 20 * min, state: "pending", services: [] },
       { id: "8b77e0aa1c2d3e4f5061728394a5b6c7", name: "Tom Okafor", email: "tom.okafor@example.org", department: "Branch 014", ip: "10.14.2.40", created_ms: now - 95 * min, verified_ms: now - 93 * min, state: "pending", services: [] },
       { id: "c4d5e6f708192a3b4c5d6e7f80910a1b", name: "Lena Fischer", email: "lena.fischer@example.org", department: "Compliance", ip: "10.2.8.77", created_ms: now - 26 * 60 * min, state: "enrolled", decided_by: "administrator (console)", peer_id: clients[1].peer_id, enrolled_ms: now - 25 * 60 * min, services: ["ztop", "messages"] },
       { id: "0a1b2c3d4e5f60718293a4b5c6d7e8f9", name: "J. Smith", email: "jsmith@example.org", department: "", ip: "203.0.113.9", created_ms: now - 50 * 60 * min, state: "rejected", decided_by: "administrator (console)", reject_reason: "Not a current employee", services: [] },

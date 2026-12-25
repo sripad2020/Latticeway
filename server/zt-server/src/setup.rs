@@ -48,9 +48,9 @@ pub fn init_server_with(
     insecure_plain_keys: bool,
     passphrase: Option<&[u8]>,
 ) -> anyhow::Result<InitReport> {
-    validate_hostname(name).context("the server name must be a DNS-style name such as gateway-1 or gw.bank.internal")?;
+    validate_hostname(name).context("the server name must be a DNS-style name such as gateway-1 or gw.example.internal")?;
     if public_addr.rsplit_once(':').and_then(|(_, p)| p.parse::<u16>().ok()).is_none() {
-        bail!("public address must be host:port, for example gw.bank.internal:7443");
+        bail!("public address must be host:port, for example gw.example.internal:7443");
     }
     ensure_fresh_dir(dir, SERVER_CONFIG_FILE)?;
     let mut cfg = ServerConfig::template(name, listen, public_addr);

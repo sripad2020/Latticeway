@@ -1177,12 +1177,12 @@ mod tests {
 
     #[test]
     fn work_email_domains() {
-        let allowed = vec!["example.com".to_string(), ".gov.example".to_string()];
+        let allowed = vec!["example.com".to_string(), ".dept.example".to_string()];
         assert!(email_allowed("a.b@example.com", &allowed));
         assert!(email_allowed("A@EXAMPLE.COM", &allowed));
         assert!(!email_allowed("a@sub.example.com", &allowed));
-        assert!(email_allowed("x@dept.gov.example", &allowed));
-        assert!(email_allowed("x@gov.example", &allowed));
+        assert!(email_allowed("x@team.dept.example", &allowed));
+        assert!(email_allowed("x@dept.example", &allowed));
         assert!(!email_allowed("x@evilgov.example", &allowed));
         assert!(!email_allowed("x@example.com.evil", &allowed));
         assert!(!email_allowed("a b@example.com", &allowed));

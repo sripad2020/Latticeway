@@ -1,6 +1,8 @@
 # Latticeway
 
-**Post-quantum secure file exchange and voice for regulated organisations: banks, financial institutions, government departments and defence.**
+**Self-hosted, post-quantum, zero-trust communication: files, messages, calls and persistent application queues between enrolled devices and a gateway you run yourself.**
+
+> **Project status.** Latticeway is an open-source engineering project. It has not been independently audited, certified or deployed in production; treat its protocols as new until reviewed (see [section 11](#11-security-and-project-status)). Benchmarks were measured on a laptop and are described with their method.
 
 Latticeway connects an organisation's enrolled devices through a gateway that it runs itself. Staff send files to the organisation's back office, send files to each other, and hold calls and chats. Every device is enrolled and verified, every connection uses post-quantum cryptography, every request is checked against policy, and every action is recorded in a tamper-evident audit log. Nothing depends on a cloud service.
 
@@ -19,7 +21,7 @@ Latticeway connects an organisation's enrolled devices through a gateway that it
 
 ## Contents
 
-1. [Who it is for](#1-who-it-is-for)
+1. [Use cases](#1-use-cases)
 2. [What changed in this release](#2-what-changed-in-this-release)
 3. [Products and packages](#3-products-and-packages)
 4. [How it works](#4-how-it-works)
@@ -29,36 +31,28 @@ Latticeway connects an organisation's enrolled devices through a gateway that it
 8. [Installing and first run](#8-installing-and-first-run)
 9. [Technical implementation](#9-technical-implementation)
 10. [Configuration](#10-configuration)
-11. [Security and production readiness](#11-security-and-production-readiness)
+11. [Security and project status](#11-security-and-project-status)
 12. [Building, testing and the demo](#12-building-testing-and-the-demo)
 13. [Troubleshooting](#13-troubleshooting)
 
 ---
 
-## 1. Who it is for
+## 1. Use cases
 
-### Banking and financial services
+Latticeway is aimed at organisations that exchange sensitive information and want to run the whole system on their own infrastructure.
 
-| Need | How Latticeway meets it |
+| Need | How Latticeway approaches it |
 |---|---|
-| Branches and back office exchange statements, KYC documents, loan files, reconciliations | ZTOP intake to the gateway, with a signed receipt per file; ZTOP Direct between named staff devices, with the recipient's acceptance and a device-signed receipt |
-| Stop data leaving through email, USB and consumer chat apps | Only enrolled devices can send or receive; file types and sizes are enforced centrally; every transfer is audited with sender, recipient, name, size and SHA-384 |
-| Treasury and dealing-room calls that must stay inside the bank | VoQUIC rooms between enrolled devices, end-to-end encrypted, relayed by the bank's own gateway, with membership and call metadata audited |
-| Supervisory expectations for encryption in transit, strong authentication, logging and incident traceability (for example RBI cyber-security directions, PCI DSS requirements 4 and 10, SWIFT CSP, ISO 27001 Annex A) | Hybrid post-quantum encryption on every hop, device keys that never leave the device, per-request authorisation, a tamper-evident audit log with verification, and revocation that takes effect immediately |
-| Harvest-now-decrypt-later risk for long-lived financial data | Key exchange and signatures are hybrid classical + post-quantum on every connection |
+| Offices and a central team exchange documents | ZTOP intake to the gateway, with a signed receipt per file; ZTOP Direct between named devices, with the recipient's acceptance and a device-signed receipt |
+| Keep data out of email attachments, USB sticks and consumer chat apps | Only enrolled devices can send or receive; file types and sizes are enforced centrally; every transfer is audited with sender, recipient, name, size and SHA-384 |
+| Internal calls and chat that stay on your own infrastructure | VoQUIC rooms between enrolled devices, end-to-end encrypted, relayed by your own gateway, with membership and call metadata audited |
+| Applications that need reliable request/response messaging to backend systems | Persistent queues: journaled on both ends, acknowledged once stored, de-duplicated and replayed after disconnects ([docs/QUEUES.md](docs/QUEUES.md)) |
+| Encryption in transit, strong authentication, logging and traceability | Hybrid post-quantum encryption on every hop, device keys that never leave the device, per-request authorisation, a tamper-evident audit log with verification, and immediate revocation |
+| Harvest-now-decrypt-later risk for long-lived data | Key exchange and signatures are hybrid classical + post-quantum on every connection: ML-KEM-1024, ML-DSA-87, AES-256 and SHA-384 in the inner layer, combined with X25519 and Ed25519; X25519MLKEM768 in the outer TLS layer |
+| On-premises and isolated networks | The gateway, registry and audit log run on infrastructure you control; no cloud service, telemetry or licence server; one UDP port between devices and the gateway |
+| Poor links (mobile, remote sites) | VoQUIC uses adaptive forward error correction, congestion control, path migration (Wi-Fi to 4G without dropping) and seat resume |
 
-### Government and defence
-
-| Need | How Latticeway meets it |
-|---|---|
-| Sovereign, on-premises operation | The gateway, registry and audit log run on infrastructure the organisation controls; no vendor cloud, no telemetry, no licence server |
-| Networks with restricted or no internet | No external dependencies at run time: suitable for isolated and air-gapped networks (one UDP port between devices and the gateway) |
-| Post-quantum transition mandates | The inner session layer (SGCP + ZTSL), which protects all traffic and device-to-device transfers, uses the algorithms NSA's CNSA 2.0 specifies for national security systems: **ML-KEM-1024**, **ML-DSA-87**, **AES-256**, **SHA-384**. Classical X25519 and Ed25519 are combined with them, so the result is never weaker than either. The outer TLS layer adds the standard X25519MLKEM768 hybrid. |
-| Need-to-know between named people | Device-to-device transfers need the recipient's explicit acceptance. Rooms are only joinable by enrolled devices holding the room code. Members see each other's gateway-attested device identity. |
-| Insider and compromised-device response | Revoking a device closes its sessions on the next request and removes it from every room at once. The trust score drops sessions that misbehave. |
-| Field and deployed units on poor links | VoQUIC uses adaptive forward error correction, congestion control, path migration (Wi-Fi to 4G without dropping) and seat resume |
-
-> Compliance and certification are the deploying organisation's responsibility. Latticeway supplies technical controls; see [section 11](#11-security-and-production-readiness) for what must be completed before production use.
+> Latticeway supplies technical controls only. It makes no claim of compliance with any regulation or standard; see [section 11](#11-security-and-project-status) for what any real-world use would require first.
 
 ---
 
@@ -143,7 +137,7 @@ dist/
 
 | Task | Gateway Console | Command line |
 |---|---|---|
-| Create the gateway | *Create a new gateway* | `lwgateway init --dir D --name gw-1.bank.example --listen 0.0.0.0:7443 --public-addr gw-1.bank.example:7443` |
+| Create the gateway | *Create a new gateway* | `lwgateway init --dir D --name gw-1.example.org --listen 0.0.0.0:7443 --public-addr gw-1.example.org:7443` |
 | Run it | *Gateway service → Install service* | `lwgateway service install -c server.toml` (Windows), `install.sh` (Linux) |
 | Approve people from the website | *Sign-ups*: who signed up (email confirmed), **Approve** with services, or **Reject** | `lwgateway portal list -c server.toml`, `portal approve -c server.toml <email or id> --services ztop,messages`, `portal reject` |
 | Enroll a device by file | *Enrollment*: open the request, check its **device key (TPM)**, **confirm the device peer ID by phone**, tick the services, save the capsule | `lwgateway approve -c server.toml --request req.json --services ztop,voquic,messages -o capsule.json` |
@@ -175,23 +169,23 @@ dist/
 ```
                          Internet / WAN                              Organisation network
  remote staff ──┐                                    ┌─────────── DMZ ───────────┐
- (home, 4G)     │  UDP 7443 to gw-1.bank.example     │ firewall / NAT            │
+ (home, 4G)     │  UDP 7443 to gw-1.example.org     │ firewall / NAT            │
                 ├─────────► 203.0.113.10:7443 ───────┤ UDP 7443 → 10.20.0.15     │
  branch office ─┘                                    │                           │
                                                      │ gateway 10.20.0.15        │
- HQ staff ── LAN ── gw-1.bank.example → 10.20.0.15 ─►│ listen 0.0.0.0:7443       │
+ HQ staff ── LAN ── gw-1.example.org → 10.20.0.15 ─►│ listen 0.0.0.0:7443       │
              (split-horizon DNS)                     └───────────────────────────┘
 ```
 
 | Where | Setting | Example | Why |
 |---|---|---|---|
 | `server.toml [server]` | `listen` | `0.0.0.0:7443` | listen on every interface (`127.0.0.1` accepts only the same machine) |
-| `server.toml [server]` | `public_addr` | `gw-1.bank.example:7443` | the internet address devices dial; written into each **capsule**, so use a DNS name |
+| `server.toml [server]` | `public_addr` | `gw-1.example.org:7443` | the internet address devices dial; written into each **capsule**, so use a DNS name |
 | `server.toml [server]` | `local_addrs` | `["10.20.0.15:7443"]` | LAN addresses, also written into capsules. Devices dial them first and the public address 250 ms later, and keep whichever connects: one install works in the office and at home without split DNS |
-| `server.toml [portal]` | `listen`, `public_url` | `0.0.0.0:8443`, `https://enrol.bank.example:8443` | the enrolment website (TCP, HTTPS); publish it inside, outside or both |
+| `server.toml [portal]` | `listen`, `public_url` | `0.0.0.0:8443`, `https://enrol.example.org:8443` | the enrolment website (TCP, HTTPS); publish it inside, outside or both |
 | Gateway host firewall | inbound | `New-NetFirewallRule -DisplayName "Latticeway Gateway" -Direction Inbound -Protocol UDP -LocalPort 7443 -Action Allow` / `firewall-cmd --add-port=7443/udp` | QUIC is **UDP** |
 | Perimeter NAT | forward | public UDP 7443 → gateway UDP 7443 | remote and branch devices |
-| DNS | public A record and internal split-horizon record | `gw-1.bank.example` → public IP outside, `10.20.0.15` inside | office PCs reach the gateway directly |
+| DNS | public A record and internal split-horizon record | `gw-1.example.org` → public IP outside, `10.20.0.15` inside | office PCs reach the gateway directly |
 | Device (exceptional) | `[client] server_addr` or `ZT_SERVER_ADDR` | `10.20.0.15:7443` (comma-separated list allowed) | overrides the capsule's addresses on that PC |
 | `server.toml [trust]` | `network_change_penalty` | `5` for mobile staff | each Wi-Fi ↔ 4G switch costs trust (default 15) |
 | All hosts | NTP | domain time | handshakes reject clocks more than 30 s apart |
@@ -234,7 +228,7 @@ dist/
 
 **Gateway on Linux**
 
-On a Linux build host, run `cargo build --release -p zt-server`. Copy `lwgateway` into `packaging/linux`, then run `sudo ./install.sh --name gw-1.bank.example --public-addr gw-1.bank.example:7443`. See [packaging/linux/README-LINUX.md](packaging/linux/README-LINUX.md).
+On a Linux build host, run `cargo build --release -p zt-server`. Copy `lwgateway` into `packaging/linux`, then run `sudo ./install.sh --name gw-1.example.org --public-addr gw-1.example.org:7443`. See [packaging/linux/README-LINUX.md](packaging/linux/README-LINUX.md).
 
 **Enrolment website (optional)**
 
@@ -340,20 +334,20 @@ retention_days = 30
 [portal]                    # enrolment website (off by default)
 enabled = true
 listen = "0.0.0.0:8443"
-public_url = "https://enrol.bank.example:8443"
-organisation = "Example Bank"
-allowed_email_domains = ["bank.example"]     # ".bank.example" also allows subdomains
+public_url = "https://enrol.example.org:8443"
+organisation = "Example Organisation"
+allowed_email_domains = ["example.org"]     # ".example.org" also allows subdomains
 default_services = ["ztop", "messages"]
 link_validity_hours = 72
 
 [portal.mail]
 mode = "smtp"               # "log" writes emails to portal/outbox (labs)
-smtp_host = "smtp.bank.example"
+smtp_host = "smtp.example.org"
 smtp_port = 587
 smtp_security = "starttls"  # "tls" (465) or "none" (trusted relay, no password)
 smtp_user = "latticeway"
 smtp_password_env = "ZT_SMTP_PASSWORD"
-from = "Latticeway <no-reply@bank.example>"
+from = "Latticeway <no-reply@example.org>"
 
 [voquic]                    # calls and chat
 enabled = true
@@ -388,11 +382,11 @@ Services granted per device: `ztop` (files to the gateway and between devices), 
 
 ---
 
-## 11. Security and production readiness
+## 11. Security and project status
 
 **Built in.** Identity keys never leave the device and the device key never leaves its TPM; a copied profile cannot connect. Every hop uses hybrid post-quantum cryptography. Authorisation is checked per request and revocation takes effect immediately. A trust score and an HMAC-chained audit log back this up. Device-to-device content is end-to-end encrypted. The gateway exposes no admin network port, the metrics endpoint is opt-in and loopback-only, state is written crash-safe, backups are encrypted, and support bundles contain no secrets.
 
-**Before selling or deploying into production**, the vendor or the organisation must complete the following (details in [docs/SECURITY.md](docs/SECURITY.md)):
+**Before any real-world use**, the following would have to be completed (details in [docs/SECURITY.md](docs/SECURITY.md)):
 
 1. An **independent cryptographic review and penetration test**. Treat the protocols as new until reviewed.
 2. A **FIPS 140-3 validated build** if required (AWS-LC FIPS mode), and confirmation of the module version.

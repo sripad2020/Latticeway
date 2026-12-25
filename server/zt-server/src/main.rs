@@ -36,7 +36,7 @@ enum Cmd {
     Init {
         #[arg(long)]
         dir: PathBuf,
-        /// DNS-style gateway name, for example gw-1.bank.internal.
+        /// DNS-style gateway name, for example gw-1.example.internal.
         #[arg(long)]
         name: String,
         /// UDP address to listen on.

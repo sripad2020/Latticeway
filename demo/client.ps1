@@ -131,7 +131,7 @@ for ($i = 0; $i -lt 30 -and -not $ok; $i++) {
 if (-not $ok) { Show $out; Fail 'could not connect to the gateway (is server.ps1 running? UDP reachable?)' }
 Result $true 'post-quantum session established'
 
-# ---------------------------------------------------------------- 4. file to the bank
+# ---------------------------------------------------------------- 4. file to the gateway
 $file = Join-Path $clDir 'statement.txt'
 "Account 4411 statement from $Name, generated $(Get-Date -Format s)" | Set-Content -Encoding ascii $file
 if ($services -contains 'ztop') {

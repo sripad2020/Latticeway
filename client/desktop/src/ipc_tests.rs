@@ -67,7 +67,7 @@ impl Gateway {
     fn start(dir: PathBuf) -> Self {
         let r = zt_server::setup::init_server(
             &dir,
-            "gw-desktop.bank.internal",
+            "gw-desktop.example.internal",
             "127.0.0.1:0".parse().unwrap(),
             "127.0.0.1:1",
             true,
@@ -133,7 +133,7 @@ fn staff_workflow_through_ipc() {
 
     // Step 3: inspect and import the capsule.
     let info = ui.ok("inspect_capsule", json!({"path": capsule}));
-    assert_eq!(info["gateway"], "gw-desktop.bank.internal");
+    assert_eq!(info["gateway"], "gw-desktop.example.internal");
     assert_eq!(info["services"], json!(["ztop", "voquic"]));
     ui.ok("import_capsule", json!({"path": capsule}));
     assert_eq!(ui.ok("app_state", json!({}))["stage"], "locked");

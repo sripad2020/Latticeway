@@ -510,7 +510,7 @@ impl MessagesConfig {
 }
 
 /// Optional event output over Aeron (UDP or IPC) for the organisation's own
-/// systems: SIEM, core banking, back office, Java/Chronicle bridges. Every
+/// systems: SIEM, business applications, back office, Java/Chronicle bridges. Every
 /// gateway audit record (and the administrative log) is published as the
 /// exact HMAC-chained line written to disk, so consumers can verify it.
 /// Aeron does not encrypt: publish only inside a protected network.

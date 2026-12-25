@@ -4,7 +4,7 @@
 //! record)`, so deleting, editing or reordering any line breaks every later
 //! MAC. The key lives in its own file, readable only by the service account;
 //! anyone holding it can verify the log with `ztnode server verify-audit`.
-//! For regulatory retention, ship the log to a write-once store as well.
+//! For long-term retention, ship the log to a write-once store as well.
 //!
 //! Exactly one process may append to a given log: an exclusive OS lock on a
 //! sidecar `.lock` file is held for the writer's lifetime. The gateway writes

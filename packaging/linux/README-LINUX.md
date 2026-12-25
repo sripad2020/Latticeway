@@ -18,7 +18,7 @@ cp target/release/lwgateway packaging/linux/
 
 ```bash
 cd packaging/linux
-sudo ./install.sh --name gw-1.bank.example --public-addr gw-1.bank.example:7443
+sudo ./install.sh --name gw-1.example.org --public-addr gw-1.example.org:7443
 ```
 
 The installer:
