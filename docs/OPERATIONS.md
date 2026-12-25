@@ -192,6 +192,8 @@ Both apps are built with Tauri 2 on the system WebView2. They enforce a strict C
 * **Metrics.** With `[ops] metrics_listen = "127.0.0.1:9478"`, `GET /metrics` serves Prometheus counters (`zt_connections_active`, `zt_handshakes_failed_total`, `zt_files_received_total`, `zt_peer_transfers_total`, `zt_voquic_*`, …) and `GET /healthz` a JSON liveness answer.
 * **Audit** events cover start and stop, session open and close, failed handshakes, trust events, refused services, file transfers (with SHA-384), device-to-device transfers, rooms and calls (metadata only), terminations, approvals and revocations.
 * **Verify** both audit chains regularly with `lwgateway verify-audit`. Ship the logs to write-once storage for retention.
+* **Queues.** `lwgateway queue status|tail|send|echo` on the gateway, `lwclient queue run|send|tail|status` on devices. `/metrics` adds `zt_queue_*` (stored, duplicates, gaps, undurable records, sessions). Journals live in `queue/c2s` and `queue/s2c`; include them in backups and keep them on encrypted disks. Alert on `zt_queue_c2s_gaps_total`. See [QUEUES.md](QUEUES.md).
+* **Aeron event stream.** With `[aeron] enabled = true` (gateway built with `--features aeron`), every audit record is also published over Aeron UDP or IPC to systems behind the gateway, in order and within microseconds. `/metrics` adds `zt_aeron_*` (link and subscriber state, published, pending, dropped, replayed, and enqueue-to-Aeron latency quantiles over the last interval); the gateway log carries one latency line per `stats_interval_secs`. `lwgateway aeron-tail -c server.toml --latency` shows the end-to-end latency per interval. See [AERON.md](AERON.md).
 
 ## Backup, restore, upgrade and support
 

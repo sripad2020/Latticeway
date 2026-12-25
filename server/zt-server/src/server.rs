@@ -95,6 +95,12 @@ pub struct GatewayStatus {
     pub metrics: serde_json::Value,
     /// VoQUIC rooms, members and relay counters.
     pub voquic: serde_json::Value,
+    /// Aeron event stream counters, when the stream is enabled.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub aeron: Option<serde_json::Value>,
+    /// Application queue counters, when queues are enabled.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub queue: Option<serde_json::Value>,
     pub sessions: Vec<SessionInfo>,
 }
 
@@ -110,6 +116,10 @@ pub struct ServerState {
     pub voquic: Arc<Hub<VoqLink>>,
     /// Notices and user messages waiting for devices, and live delivery links.
     pub messaging: crate::messages::Messaging,
+    /// Aeron event stream to systems behind the gateway (optional).
+    pub aeron: Option<Arc<crate::aeron_out::AeronOut>>,
+    /// Persistent application queues (optional).
+    pub queue: Option<Arc<crate::queue::QueueHub>>,
     ztop: ReceivePolicy,
     conn_permits: Arc<Semaphore>,
     hs_permits: Arc<Semaphore>,
@@ -139,6 +149,8 @@ impl ServerState {
             require_pq_tls: self.cfg.security.require_pq_tls,
             metrics: self.metrics.snapshot(),
             voquic: voq::snapshot(&self.voquic, self.cfg.voquic.enabled),
+            aeron: self.aeron.as_ref().map(|a| a.snapshot()),
+            queue: self.queue.as_ref().map(|q| q.snapshot()),
             sessions,
         }
     }
@@ -220,15 +232,29 @@ impl Server {
         let listen = endpoint.local_addr()?;
         let registry = Arc::new(Registry::open(cfg.resolve(&cfg.server.registry_file))?);
         let audit = Arc::new(AuditLog::open(&cfg.resolve(&cfg.server.audit_log))?);
+        let aeron = if cfg.aeron.enabled {
+            let a = crate::aeron_out::AeronOut::start(&cfg)?;
+            a.attach(&audit);
+            Some(a)
+        } else {
+            None
+        };
         let voq_audit = audit.clone();
         let voquic = Hub::new(
             HubConfig::from(&cfg.voquic),
             Arc::new(move |event: &'static str, data: serde_json::Value| voq_audit.record(event, data)),
         );
         let messaging = crate::messages::Messaging::open(&cfg)?;
+        let queue = if cfg.queue.enabled {
+            Some(crate::queue::QueueHub::open(&cfg)?)
+        } else {
+            None
+        };
         let state = ServerState {
             voquic,
             messaging,
+            aeron,
+            queue,
             ztop: ReceivePolicy {
                 dir: cfg.resolve(&cfg.ztop.incoming_dir),
                 max_file_size: cfg.ztop.max_file_size,
@@ -293,10 +319,16 @@ impl Server {
                 }
                 _ = metrics_tick.tick() => {
                     tracing::info!(metrics = %st.metrics.snapshot(), voquic = %st.voquic.snapshot(), "metrics");
+                    if let Some(a) = &st.aeron {
+                        tracing::info!(aeron = %a.snapshot(), "aeron metrics");
+                    }
                     crate::messages::housekeeping(&st);
                 }
                 _ = status_tick.tick() => {
                     st.write_status("running");
+                    if let Some(q) = &st.queue {
+                        q.housekeeping();
+                    }
                     st.messaging.import_outbox(&st);
                 }
                 incoming = self.endpoint.accept() => {
@@ -322,6 +354,13 @@ impl Server {
         let _ = tokio::time::timeout(Duration::from_secs(5), self.endpoint.wait_idle()).await;
         st.audit.record("server_stop", json!({"metrics": st.metrics.snapshot()}));
         st.audit.sync();
+        if let Some(q) = st.queue.clone() {
+            let _ = tokio::task::spawn_blocking(move || q.close()).await;
+        }
+        if let Some(a) = st.aeron.clone() {
+            // deliver what is queued (server_stop included), without holding up a stop
+            let _ = tokio::task::spawn_blocking(move || a.shutdown(Duration::from_secs(2))).await;
+        }
         st.sessions.lock().clear();
         st.write_status("stopped");
         Ok(())
@@ -617,6 +656,8 @@ async fn handle_stream(
         (ServiceId::Voquic, _) if !st.cfg.voquic.enabled => Some("calls are disabled on this gateway"),
         (ServiceId::Voquic, _) if !st.registry.allows(&peer, &Service::Voquic) => Some("client is not authorised for calls"),
         (ServiceId::Messages, _) if !st.cfg.messages.enabled => Some("messaging is disabled on this gateway"),
+        (ServiceId::Queue, _) if st.queue.is_none() => Some("queues are disabled on this gateway"),
+        (ServiceId::Queue, _) if !st.registry.allows(&peer, &Service::Queue) => Some("client is not authorised for queues"),
         _ => None,
     };
     if let Some(why) = refusal {
@@ -718,6 +759,9 @@ async fn handle_stream(
         ServiceId::Device => unreachable!("handled above"),
         ServiceId::Messages => {
             crate::messages::serve(st.clone(), session.clone(), tx, rx).await?;
+        }
+        ServiceId::Queue => {
+            crate::queue::serve(st.clone(), session.clone(), tx, rx).await?;
         }
         ServiceId::Voquic => {
             let audit = st.audit.clone();

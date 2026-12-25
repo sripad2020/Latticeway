@@ -184,6 +184,42 @@ enum Cmd {
         #[arg(long, short)]
         config: PathBuf,
     },
+    /// Persistent application queues: read device messages, answer them.
+    #[command(subcommand)]
+    Queue(QueueCmd),
+    /// Subscribe to the gateway's Aeron event stream: print events, or a
+    /// latency table per interval (builds with the "aeron" feature).
+    AeronTail {
+        /// Take channel, stream and driver directory from this server.toml.
+        #[arg(long, short)]
+        config: Option<PathBuf>,
+        #[arg(long)]
+        channel: Option<String>,
+        #[arg(long)]
+        stream_id: Option<i32>,
+        /// Directory of a media driver already running on this host.
+        #[arg(long)]
+        aeron_dir: Option<PathBuf>,
+        /// Start a private media driver from this aeronmd executable (on a
+        /// host that has none, such as the SIEM collector).
+        #[arg(long)]
+        driver: Option<PathBuf>,
+        /// Print latency per interval instead of events.
+        #[arg(long)]
+        latency: bool,
+        /// Seconds per latency row.
+        #[arg(long, default_value_t = 1)]
+        interval: u64,
+        /// Stop after this many events (0 = run until Ctrl+C).
+        #[arg(long, default_value_t = 0)]
+        count: u64,
+        /// Append each latency row to this CSV file as well.
+        #[arg(long)]
+        csv: Option<PathBuf>,
+        /// Busy-poll: lowest latency, uses one core.
+        #[arg(long)]
+        spin: bool,
+    },
     /// Manage the Windows service.
     #[command(subcommand)]
     Service(ServiceCmd),
@@ -191,6 +227,47 @@ enum Cmd {
     #[command(hide = true)]
     ServiceRun {
         #[arg(long)]
+        config: PathBuf,
+    },
+}
+
+#[derive(Subcommand)]
+enum QueueCmd {
+    /// Show messages from devices (c2s), as a named reader that resumes.
+    Tail {
+        #[arg(long, short)]
+        config: PathBuf,
+        #[arg(long, default_value = "cli")]
+        name: String,
+        #[arg(long)]
+        follow: bool,
+    },
+    /// Queue a message for a device (s2c). Only one s2c writer at a time.
+    Send {
+        #[arg(long, short)]
+        config: PathBuf,
+        /// Device name or peer id.
+        #[arg(long)]
+        to: String,
+        #[arg(long = "type", default_value_t = 1)]
+        msg_type: u16,
+        #[arg(long, default_value_t = 0)]
+        correlation: u64,
+        text: Option<String>,
+        #[arg(long)]
+        file: Option<PathBuf>,
+    },
+    /// Reference backend: answer every device message with "re:" + it,
+    /// same correlation id. Ctrl+C to stop.
+    Echo {
+        #[arg(long, short)]
+        config: PathBuf,
+        #[arg(long, default_value = "echo")]
+        name: String,
+    },
+    /// Journal positions and sizes.
+    Status {
+        #[arg(long, short)]
         config: PathBuf,
     },
 }
@@ -671,10 +748,65 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                     audit::verify(&p).with_context(|| format!("verifying {}", p.display()))?;
                 }
             }
+            zt_server::aeron_out::preflight(&cfg)?;
             println!("Configuration OK.");
             println!("  peer id:         {}", id.peer_id());
             println!("  TLS fingerprint: {}", setup::tls_fingerprint(&cfg)?);
             println!("  post-quantum TLS required: {}", cfg.security.require_pq_tls);
+            if cfg.aeron.enabled {
+                println!(
+                    "  Aeron event stream: {} stream {} ({} driver, {})",
+                    cfg.aeron.channel,
+                    cfg.aeron.stream_id,
+                    if cfg.aeron.managed_driver { "managed" } else { "external" },
+                    cfg.aeron.idle
+                );
+            }
+        }
+        Cmd::AeronTail {
+            config,
+            channel,
+            stream_id,
+            aeron_dir,
+            driver,
+            latency,
+            interval,
+            count,
+            csv,
+            spin,
+        } => {
+            let mut o = match &config {
+                Some(c) => zt_server::aeron_out::TailOptions::from_config(&ServerConfig::load(c)?)?,
+                None => {
+                    zt_server::aeron_out::TailOptions::from_config(&ServerConfig::template("gw", "127.0.0.1:7443".parse()?, "gw:7443"))?
+                }
+            };
+            if config.is_none() {
+                o.aeron_dir = None;
+            }
+            if let Some(c) = channel {
+                o.channel = c;
+            }
+            if let Some(s) = stream_id {
+                o.stream_id = s;
+            }
+            if aeron_dir.is_some() {
+                o.aeron_dir = aeron_dir;
+            }
+            if driver.is_some() {
+                o.aeron_dir = None;
+            }
+            o.driver = driver;
+            o.latency = latency;
+            o.interval = std::time::Duration::from_secs(interval.max(1));
+            o.count = count;
+            o.csv = csv;
+            o.spin = spin;
+            tokio::task::spawn_blocking(move || zt_server::aeron_out::tail(o)).await??;
+        }
+        Cmd::Queue(q) => {
+            let cfg = ServerConfig::load(q_config(&q))?;
+            tokio::task::spawn_blocking(move || queue_cmd(&cfg, q)).await??;
         }
         Cmd::Service(cmd) => service(cmd)?,
         Cmd::ServiceRun { config } => {
@@ -766,4 +898,129 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+fn q_config(q: &QueueCmd) -> &std::path::Path {
+    match q {
+        QueueCmd::Tail { config, .. } | QueueCmd::Send { config, .. } | QueueCmd::Echo { config, .. } | QueueCmd::Status { config } => {
+            config
+        }
+    }
+}
+
+fn print_envelope(index: u64, data: &[u8]) {
+    match zt_journal::envelope::Envelope::decode(data) {
+        Some(e) => println!(
+            "#{index} {} type={} correlation={} seq={} {}",
+            e.peer,
+            e.meta.msg_type,
+            e.meta.correlation_id,
+            e.meta.origin_index,
+            String::from_utf8_lossy(e.payload)
+        ),
+        None => println!("#{index} (not an envelope, {} bytes)", data.len()),
+    }
+}
+
+fn queue_cmd(cfg: &ServerConfig, cmd: QueueCmd) -> anyhow::Result<()> {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::Duration;
+    use zt_server::queue::{c2s_reader, dirs, BackendWriter};
+    match cmd {
+        QueueCmd::Tail { name, follow, .. } => {
+            let mut t = c2s_reader(cfg, &name)?;
+            loop {
+                let mut n = 0;
+                while let Some(e) = t.read()? {
+                    print_envelope(e.index, e.data);
+                    n += 1;
+                }
+                t.commit();
+                if !follow {
+                    if n == 0 {
+                        println!("(no new messages)");
+                    }
+                    return Ok(());
+                }
+                t.wait(Duration::from_millis(500));
+            }
+        }
+        QueueCmd::Send {
+            to,
+            msg_type,
+            correlation,
+            text,
+            file,
+            ..
+        } => {
+            let body = match (text, file) {
+                (Some(t), None) => t.into_bytes(),
+                (None, Some(f)) => std::fs::read(&f)?,
+                _ => anyhow::bail!("give the message text, or --file"),
+            };
+            let reg = Registry::open(cfg.resolve(&cfg.server.registry_file))?;
+            let peer = reg
+                .list()
+                .into_iter()
+                .find(|(id, e)| id.as_str() == to || e.name.eq_ignore_ascii_case(&to))
+                .map(|(id, _)| id.to_string())
+                .with_context(|| format!("no enrolled device named {to}"))?;
+            let mut w = BackendWriter::open(cfg)?;
+            let i = w.send(&peer, msg_type, correlation, &body)?;
+            w.flush()?;
+            println!("queued for {to} as s2c #{i}");
+        }
+        QueueCmd::Echo { name, .. } => {
+            let stop = std::sync::Arc::new(AtomicBool::new(false));
+            {
+                let stop = stop.clone();
+                std::thread::spawn(move || {
+                    if let Ok(rt) = tokio::runtime::Builder::new_current_thread().enable_all().build() {
+                        rt.block_on(async {
+                            let _ = tokio::signal::ctrl_c().await;
+                        });
+                    }
+                    stop.store(true, Ordering::Release);
+                });
+            }
+            let mut t = c2s_reader(cfg, &name)?;
+            let mut w = BackendWriter::open(cfg)?;
+            println!("Answering device messages. Ctrl+C to stop.");
+            let mut n = 0u64;
+            let mut reply = Vec::new();
+            while !stop.load(Ordering::Acquire) {
+                match t.read()? {
+                    Some(e) => {
+                        if let Some(env) = zt_journal::envelope::Envelope::decode(e.data) {
+                            reply.clear();
+                            reply.extend_from_slice(b"re:");
+                            reply.extend_from_slice(env.payload);
+                            let peer = env.peer.to_owned();
+                            w.send(&peer, env.meta.msg_type, env.meta.correlation_id, &reply)?;
+                            n += 1;
+                        }
+                        t.commit();
+                    }
+                    None => t.wait(Duration::from_millis(200)),
+                }
+            }
+            println!("answered {n} messages");
+        }
+        QueueCmd::Status { .. } => {
+            let (c2s, s2c) = dirs(cfg);
+            for (name, d) in [("c2s (from devices)", c2s), ("s2c (to devices)", s2c)] {
+                match zt_journal::info(&d) {
+                    Ok(i) => println!(
+                        "{name}: next #{} (first kept #{}), {} segments, {:.1} MB",
+                        i.next_index,
+                        i.first_index,
+                        i.segments,
+                        i.bytes as f64 / 1e6
+                    ),
+                    Err(_) => println!("{name}: empty"),
+                }
+            }
+        }
+    }
+    Ok(())
 }

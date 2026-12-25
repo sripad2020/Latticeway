@@ -231,6 +231,12 @@ pub fn prometheus(st: &ServerState) -> String {
         "Bytes relayed in VoQUIC file pipes.",
         n(&q["file_bytes"]),
     );
+    if let Some(a) = &st.aeron {
+        a.prometheus(&mut out);
+    }
+    if let Some(q) = &st.queue {
+        q.prometheus(&mut out);
+    }
     out.push_str(&format!(
         "# HELP zt_build_info Build information.\n# TYPE zt_build_info gauge\nzt_build_info{{version=\"{VERSION}\",gateway=\"{}\"}} 1\n",
         status.name.replace('"', "")

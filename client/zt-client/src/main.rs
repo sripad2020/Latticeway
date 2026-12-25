@@ -30,6 +30,47 @@ enum LogFormat {
 }
 
 #[derive(Subcommand)]
+enum QueueCmd {
+    /// Run the bridge: keeps this device's queues in step with the gateway
+    /// (reconnects by itself). Ctrl+C to stop.
+    Run {
+        #[arg(long, short)]
+        config: PathBuf,
+    },
+    /// Queue a message for the gateway (c2s).
+    Send {
+        #[arg(long, short)]
+        config: PathBuf,
+        /// Application message type.
+        #[arg(long = "type", default_value_t = 1)]
+        msg_type: u16,
+        /// Correlation id (default: the message's sequence number).
+        #[arg(long)]
+        correlation: Option<u64>,
+        /// Message text (or use --file).
+        text: Option<String>,
+        #[arg(long)]
+        file: Option<PathBuf>,
+    },
+    /// Show messages delivered by the gateway (s2c).
+    Tail {
+        #[arg(long, short)]
+        config: PathBuf,
+        /// Named reader: resumes where it stopped.
+        #[arg(long, default_value = "cli")]
+        name: String,
+        /// Keep waiting for new messages.
+        #[arg(long)]
+        follow: bool,
+    },
+    /// Journal positions and sizes.
+    Status {
+        #[arg(long, short)]
+        config: PathBuf,
+    },
+}
+
+#[derive(Subcommand)]
 enum Cmd {
     /// Create this device's identity and an enrollment request for the administrator.
     Init {
@@ -135,6 +176,9 @@ enum Cmd {
         #[arg(long, short)]
         config: PathBuf,
     },
+    /// Persistent application queues to and from systems behind the gateway.
+    #[command(subcommand)]
+    Queue(QueueCmd),
     /// List the devices you can send files to.
     Peers {
         #[arg(long, short)]
@@ -440,6 +484,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                 names.len()
             );
         }
+        Cmd::Queue(q) => queue_cmd(q).await?,
         Cmd::MigrateConfig { config } => {
             let (retired, bak) = zt_client::ops::migrate_config(&config)?;
             if retired.is_empty() {
@@ -609,4 +654,100 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+fn print_envelope(index: u64, data: &[u8]) {
+    match zt_journal::envelope::Envelope::decode(data) {
+        Some(e) => println!(
+            "#{index} type={} correlation={} {}",
+            e.meta.msg_type,
+            e.meta.correlation_id,
+            String::from_utf8_lossy(e.payload)
+        ),
+        None => println!("#{index} (not an envelope, {} bytes)", data.len()),
+    }
+}
+
+async fn queue_cmd(cmd: QueueCmd) -> anyhow::Result<()> {
+    use zt_core::config::ClientConfig;
+    match cmd {
+        QueueCmd::Run { config } => {
+            let (cfg, id) = zt_client::load(&config, None)?;
+            let bridge = zt_client::queue::Bridge::open(&cfg)?;
+            let sup = Supervisor::start(cfg, id);
+            let (stop_tx, stop_rx) = tokio::sync::watch::channel(false);
+            let task = tokio::spawn(zt_client::queue::run_bridge(bridge.clone(), sup.clone(), stop_rx));
+            println!("Queue bridge running. Ctrl+C to stop.");
+            let mut tick = tokio::time::interval(std::time::Duration::from_secs(10));
+            loop {
+                tokio::select! {
+                    _ = tokio::signal::ctrl_c() => break,
+                    _ = tick.tick() => println!("{}", bridge.snapshot()),
+                }
+            }
+            let _ = stop_tx.send(true);
+            let _ = task.await;
+            sup.stop();
+        }
+        QueueCmd::Send {
+            config,
+            msg_type,
+            correlation,
+            text,
+            file,
+        } => {
+            let cfg = ClientConfig::load(&config)?;
+            let body = match (text, file) {
+                (Some(t), None) => t.into_bytes(),
+                (None, Some(f)) => std::fs::read(&f)?,
+                _ => anyhow::bail!("give the message text, or --file"),
+            };
+            let mut p = zt_client::queue::Producer::open(&cfg)?;
+            let corr = correlation.unwrap_or(p.next_index());
+            let i = p.send(msg_type, corr, &body)?;
+            p.flush()?;
+            println!("queued as #{i} (correlation {corr}); `lwclient queue run` delivers it");
+        }
+        QueueCmd::Tail { config, name, follow } => {
+            let cfg = ClientConfig::load(&config)?;
+            let mut t = zt_client::queue::consumer(&cfg, &name)?;
+            loop {
+                let mut n = 0;
+                while let Some(e) = t.read()? {
+                    print_envelope(e.index, e.data);
+                    n += 1;
+                }
+                t.commit();
+                if !follow {
+                    if n == 0 {
+                        println!("(no new messages)");
+                    }
+                    break;
+                }
+                let mut t2 = t;
+                t = tokio::task::spawn_blocking(move || {
+                    t2.wait(std::time::Duration::from_millis(500));
+                    t2
+                })
+                .await?;
+            }
+        }
+        QueueCmd::Status { config } => {
+            let cfg = ClientConfig::load(&config)?;
+            let (c2s, s2c) = zt_client::queue::dirs(&cfg);
+            for (name, d) in [("c2s (to the gateway)", c2s), ("s2c (from the gateway)", s2c)] {
+                match zt_journal::info(&d) {
+                    Ok(i) => println!(
+                        "{name}: next #{} (first kept #{}), {} segments, {:.1} MB",
+                        i.next_index,
+                        i.first_index,
+                        i.segments,
+                        i.bytes as f64 / 1e6
+                    ),
+                    Err(_) => println!("{name}: empty"),
+                }
+            }
+        }
+    }
+    Ok(())
 }

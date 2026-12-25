@@ -5,6 +5,7 @@ pub mod device;
 pub mod enroll;
 pub mod keys;
 pub mod message;
+pub mod queue;
 pub mod quic;
 pub mod service;
 pub mod tls;

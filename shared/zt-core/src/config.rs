@@ -381,6 +381,89 @@ fn check_host_port(name: &str, a: &str) -> Result<()> {
     }
 }
 
+/// Persistent application queues (`[queue]`): four journals, c2s and s2c on
+/// the device and on the gateway, bridged over the device's QUIC session.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields, default)]
+pub struct QueueConfig {
+    /// Gateway: accept the queue service. Device: allow the bridge to run.
+    pub enabled: bool,
+    /// Journal directory; holds `c2s/` and `s2c/`.
+    pub dir: PathBuf,
+    /// "disk": acknowledge a message only once it is flushed to the storage
+    /// device (survives power loss). "memory": once it is in the OS page
+    /// cache (survives a process crash; microsecond acknowledgements).
+    /// Delivery to readers is immediate in both modes.
+    pub durability: String,
+    pub segment_mb: u32,
+    /// Oldest segments are removed beyond this size (0 = no limit).
+    pub max_gb: u32,
+    /// Segments older than this are removed (0 = keep).
+    pub retention_hours: u32,
+    /// Messages in flight without an acknowledgement, per direction.
+    pub window: u32,
+    pub max_message_bytes: usize,
+    /// "balanced" (little CPU when idle) or "low_latency" (bridge threads spin).
+    pub idle: String,
+    /// Gateway: also publish every stored device message over Aeron, for
+    /// backends on other hosts (uses the `[aeron]` media driver settings).
+    pub aeron_publish: bool,
+    pub aeron_channel: String,
+    pub aeron_stream_id: i32,
+    /// Gateway: accept messages for devices over Aeron (backends on other
+    /// hosts). The gateway then writes s2c itself; local backends cannot.
+    pub aeron_receive: bool,
+    /// The gateway's receiving address, e.g. "aeron:udp?endpoint=10.20.0.15:40125".
+    pub aeron_receive_channel: String,
+    pub aeron_receive_stream_id: i32,
+}
+
+impl Default for QueueConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            dir: "queue".into(),
+            durability: "disk".into(),
+            segment_mb: 128,
+            max_gb: 16,
+            retention_hours: 168,
+            window: 4096,
+            max_message_bytes: 1 << 20,
+            idle: "balanced".into(),
+            aeron_publish: false,
+            aeron_channel: "aeron:udp?endpoint=127.0.0.1:40124".into(),
+            aeron_stream_id: 1002,
+            aeron_receive: false,
+            aeron_receive_channel: "aeron:udp?endpoint=127.0.0.1:40125".into(),
+            aeron_receive_stream_id: 1003,
+        }
+    }
+}
+
+impl QueueConfig {
+    pub fn validate(&self) -> Result<()> {
+        if self.durability != "disk" && self.durability != "memory" {
+            return Err(ZtError::Config("queue.durability must be \"disk\" or \"memory\"".into()));
+        }
+        if self.idle != "balanced" && self.idle != "low_latency" {
+            return Err(ZtError::Config("queue.idle must be \"balanced\" or \"low_latency\"".into()));
+        }
+        if !(1..=4096).contains(&self.segment_mb) {
+            return Err(ZtError::Config("queue.segment_mb must be 1 to 4096".into()));
+        }
+        if !(1..=1 << 20).contains(&self.window) {
+            return Err(ZtError::Config("queue.window must be 1 to 1048576".into()));
+        }
+        // a record must fit in a quarter of a segment
+        if self.max_message_bytes == 0 || self.max_message_bytes > (self.segment_mb as usize) << 18 || self.max_message_bytes > 64 << 20 {
+            return Err(ZtError::Config(
+                "queue.max_message_bytes must be 1 B to a quarter of a segment (and at most 64 MiB)".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
 /// Device-addressed messaging: notices from the organisation to chosen
 /// devices, and end-to-end encrypted messages between users. Messages wait
 /// on the gateway until the addressed device connects.
@@ -423,6 +506,141 @@ impl MessagesConfig {
         }
         nonzero("messages.max_queue_per_device", self.max_queue_per_device as u64)?;
         Ok(())
+    }
+}
+
+/// Optional event output over Aeron (UDP or IPC) for the organisation's own
+/// systems: SIEM, core banking, back office, Java/Chronicle bridges. Every
+/// gateway audit record (and the administrative log) is published as the
+/// exact HMAC-chained line written to disk, so consumers can verify it.
+/// Aeron does not encrypt: publish only inside a protected network.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields, default)]
+pub struct AeronConfig {
+    pub enabled: bool,
+    /// Aeron channel, for example "aeron:udp?endpoint=10.20.0.30:40123"
+    /// (the subscriber's address) or "aeron:ipc" (same host).
+    pub channel: String,
+    pub stream_id: i32,
+    /// The gateway starts and supervises Aeron's media driver (`aeronmd`) as a
+    /// child process, restarting it if it exits. Off: connect to a driver that
+    /// is already running in `aeron_dir` (for example a shared host driver).
+    pub managed_driver: bool,
+    /// The `aeronmd` executable for a managed driver; empty uses the one next
+    /// to `lwgateway`.
+    pub driver_path: PathBuf,
+    /// Media driver directory; empty uses `aeron/` next to server.toml for a
+    /// managed driver, or Aeron's default for an external one.
+    pub aeron_dir: PathBuf,
+    /// Allow UDP endpoints that are neither loopback nor private (RFC 1918,
+    /// unique-local IPv6). Aeron traffic is unencrypted.
+    pub allow_public_endpoint: bool,
+    /// "gateway" (audit.log) and/or "admin" (admin-audit.log).
+    pub events: Vec<String>,
+    /// Events waiting for the publisher thread; when full, new events are
+    /// dropped and counted (the gateway never waits for Aeron).
+    pub queue_capacity: usize,
+    /// Events kept while no subscriber is connected or the link is back-pressured.
+    pub pending_capacity: usize,
+    /// "balanced" (wakes on demand, no busy CPU) or "low_latency" (spins a
+    /// core for sub-10 µs hand-off).
+    pub idle: String,
+    /// How long to retry a back-pressured offer before parking it in the pending queue.
+    pub offer_retry_us: u64,
+    /// Interval of the latency and counter report in the log and /metrics.
+    pub stats_interval_secs: u64,
+}
+
+impl Default for AeronConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            channel: "aeron:udp?endpoint=127.0.0.1:40123".into(),
+            stream_id: 1001,
+            managed_driver: true,
+            driver_path: PathBuf::new(),
+            aeron_dir: PathBuf::new(),
+            allow_public_endpoint: false,
+            events: vec!["gateway".into(), "admin".into()],
+            queue_capacity: 65_536,
+            pending_capacity: 100_000,
+            idle: "balanced".into(),
+            offer_retry_us: 200,
+            stats_interval_secs: 10,
+        }
+    }
+}
+
+impl AeronConfig {
+    /// The UDP endpoint host of the channel, if it names one.
+    pub fn endpoint_host(&self) -> Option<String> {
+        let q = self.channel.split_once('?')?.1;
+        let ep = q.split('|').find_map(|kv| kv.strip_prefix("endpoint="))?;
+        let host = match ep.strip_prefix('[') {
+            Some(rest) => rest.split(']').next().unwrap_or(rest).to_string(),
+            None => ep.rsplit_once(':').map(|(h, _)| h).unwrap_or(ep).to_string(),
+        };
+        Some(host)
+    }
+
+    pub fn validate(&self) -> Result<()> {
+        if !self.enabled {
+            return Ok(());
+        }
+        let ch = self.channel.trim();
+        if !(ch == "aeron:ipc" || ch.starts_with("aeron:ipc?") || ch.starts_with("aeron:udp?")) {
+            return Err(ZtError::Config(
+                "aeron.channel must be aeron:ipc or aeron:udp?endpoint=host:port".into(),
+            ));
+        }
+        if ch.chars().any(|c| c.is_control()) {
+            return Err(ZtError::Config("aeron.channel contains control characters".into()));
+        }
+        if self.stream_id == 0 {
+            return Err(ZtError::Config("aeron.stream_id must not be 0".into()));
+        }
+        if ch.starts_with("aeron:udp") {
+            let host = self
+                .endpoint_host()
+                .ok_or_else(|| ZtError::Config("aeron.channel: aeron:udp needs endpoint=host:port".into()))?;
+            if !self.allow_public_endpoint && !is_local_or_private(&host) {
+                return Err(ZtError::Config(format!(
+                    "aeron.channel endpoint {host} is not loopback or private; Aeron is unencrypted, set aeron.allow_public_endpoint = true only on a protected link"
+                )));
+            }
+        }
+        if self.events.is_empty() || self.events.iter().any(|e| !matches!(e.as_str(), "gateway" | "admin")) {
+            return Err(ZtError::Config("aeron.events must list \"gateway\" and/or \"admin\"".into()));
+        }
+        if !(1024..=4_194_304).contains(&self.queue_capacity) || self.pending_capacity > 10_000_000 {
+            return Err(ZtError::Config(
+                "aeron.queue_capacity must be 1024 to 4194304, pending_capacity at most 10000000".into(),
+            ));
+        }
+        if !matches!(self.idle.as_str(), "balanced" | "low_latency") {
+            return Err(ZtError::Config("aeron.idle must be \"balanced\" or \"low_latency\"".into()));
+        }
+        if self.offer_retry_us > 1_000_000 {
+            return Err(ZtError::Config("aeron.offer_retry_us must be at most 1000000".into()));
+        }
+        nonzero("aeron.stats_interval_secs", self.stats_interval_secs)?;
+        Ok(())
+    }
+}
+
+/// Loopback, RFC 1918 / CGNAT / link-local IPv4, or loopback / unique-local IPv6.
+/// Names other than "localhost" are treated as not private.
+pub fn is_local_or_private(host: &str) -> bool {
+    if host.eq_ignore_ascii_case("localhost") {
+        return true;
+    }
+    match host.parse::<std::net::IpAddr>() {
+        Ok(std::net::IpAddr::V4(v)) => {
+            let o = v.octets();
+            v.is_loopback() || v.is_private() || v.is_link_local() || (o[0] == 100 && (64..128).contains(&o[1]))
+        }
+        Ok(std::net::IpAddr::V6(v)) => v.is_loopback() || (v.segments()[0] & 0xfe00) == 0xfc00,
+        Err(_) => false,
     }
 }
 
@@ -632,6 +850,10 @@ pub struct ServerConfig {
     pub messages: MessagesConfig,
     #[serde(default)]
     pub portal: PortalConfig,
+    #[serde(default)]
+    pub aeron: AeronConfig,
+    #[serde(default)]
+    pub queue: QueueConfig,
     /// Retired `[zeropath]` section (tunnel service removed); accepted when
     /// loading an older file and dropped by `lwgateway migrate-config`.
     #[serde(default, rename = "zeropath", skip_serializing)]
@@ -667,11 +889,24 @@ pub struct ClientConfig {
     pub limits: LimitsConfig,
     #[serde(default)]
     pub transport: TransportConfig,
+    /// Application queues on this device (`lwclient queue ...`).
+    #[serde(default = "client_queue_default")]
+    pub queue: QueueConfig,
     /// Retired `[vpn]` section (tunnel service removed).
     #[serde(default, rename = "vpn", skip_serializing)]
     pub retired_vpn: Option<toml::Value>,
     #[serde(skip)]
     pub base_dir: PathBuf,
+}
+
+fn client_queue_default() -> QueueConfig {
+    // a staff PC: smaller segments (each journal pre-allocates two)
+    QueueConfig {
+        enabled: true,
+        segment_mb: 16,
+        max_gb: 2,
+        ..QueueConfig::default()
+    }
 }
 
 fn read_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<T> {
@@ -731,6 +966,8 @@ impl ServerConfig {
             ops: OpsConfig::default(),
             messages: MessagesConfig::default(),
             portal: PortalConfig::default(),
+            aeron: AeronConfig::default(),
+            queue: QueueConfig::default(),
             retired_zeropath: None,
             base_dir: PathBuf::new(),
         }
@@ -760,6 +997,42 @@ impl ServerConfig {
         self.ops.validate()?;
         self.messages.validate()?;
         self.portal.validate()?;
+        self.aeron.validate()?;
+        self.queue.validate()?;
+        // the queue's Aeron channels follow the same rules as the event stream's
+        for (on, ch, id, what) in [
+            (
+                self.queue.aeron_publish,
+                &self.queue.aeron_channel,
+                self.queue.aeron_stream_id,
+                "queue.aeron_channel",
+            ),
+            (
+                self.queue.aeron_receive,
+                &self.queue.aeron_receive_channel,
+                self.queue.aeron_receive_stream_id,
+                "queue.aeron_receive_channel",
+            ),
+        ] {
+            if on {
+                AeronConfig {
+                    enabled: true,
+                    channel: ch.clone(),
+                    stream_id: id,
+                    events: vec!["gateway".into()],
+                    ..self.aeron.clone()
+                }
+                .validate()
+                .map_err(|e| ZtError::Config(format!("{what}: {e}")))?;
+            }
+        }
+        if self.queue.aeron_publish
+            && self.queue.aeron_receive
+            && self.queue.aeron_channel == self.queue.aeron_receive_channel
+            && self.queue.aeron_stream_id == self.queue.aeron_receive_stream_id
+        {
+            return Err(ZtError::Config("queue: the Aeron publish and receive streams must differ".into()));
+        }
         for a in &self.server.local_addrs {
             check_host_port("server.local_addrs", a)?;
         }
@@ -828,6 +1101,7 @@ impl ClientConfig {
             security: SecurityConfig::default(),
             limits: LimitsConfig::default(),
             transport: TransportConfig::default(),
+            queue: client_queue_default(),
             retired_vpn: None,
             base_dir: PathBuf::new(),
         }
@@ -840,6 +1114,7 @@ impl ClientConfig {
         self.security.validate()?;
         self.limits.validate()?;
         self.transport.validate()?;
+        self.queue.validate()?;
         Ok(())
     }
 
@@ -897,6 +1172,32 @@ mod tests {
         assert!(c.validate().is_err());
         let text = ClientConfig::template("x").to_toml().unwrap() + "\n[bogus]\nx = 1\n";
         assert!(toml::from_str::<ClientConfig>(&text).is_err());
+    }
+
+    #[test]
+    fn aeron_settings_are_checked() {
+        let mut a = AeronConfig {
+            enabled: true,
+            ..Default::default()
+        };
+        a.validate().unwrap();
+        assert_eq!(a.endpoint_host().as_deref(), Some("127.0.0.1"));
+        a.channel = "aeron:udp?endpoint=10.20.0.30:40123|mtu=1408".into();
+        a.validate().unwrap();
+        a.channel = "aeron:udp?endpoint=203.0.113.9:40123".into();
+        assert!(a.validate().is_err(), "public endpoint refused by default");
+        a.allow_public_endpoint = true;
+        a.validate().unwrap();
+        a.channel = "aeron:udp?endpoint=[fd00::5]:40123".into();
+        a.allow_public_endpoint = false;
+        a.validate().unwrap();
+        a.channel = "aeron:ipc".into();
+        a.validate().unwrap();
+        a.channel = "tcp://x".into();
+        assert!(a.validate().is_err());
+        a.channel = "aeron:ipc".into();
+        a.idle = "turbo".into();
+        assert!(a.validate().is_err());
     }
 
     #[test]

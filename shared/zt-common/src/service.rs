@@ -17,6 +17,8 @@ pub enum ServiceId {
     Device = 6,
     /// Device-addressed messaging (notices and user-to-user messages).
     Messages = 7,
+    /// Persistent application queues (c2s / s2c journals).
+    Queue = 8,
 }
 
 impl ServiceId {
@@ -28,6 +30,7 @@ impl ServiceId {
             5 => Ok(Self::ZtopDirect),
             6 => Ok(Self::Device),
             7 => Ok(Self::Messages),
+            8 => Ok(Self::Queue),
             _ => Err(ZtError::Malformed("unknown service")),
         }
     }

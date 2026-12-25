@@ -39,10 +39,16 @@ struct Inner {
     seq: u64,
 }
 
+/// Receives every record exactly as written (one JSON line, no newline),
+/// in chain order. It runs under the log's lock, so it must not block: the
+/// Aeron publisher only hands the line to a bounded queue.
+pub type AuditSink = Box<dyn Fn(&[u8]) + Send + Sync>;
+
 pub struct AuditLog {
     path: PathBuf,
     key: zeroize::Zeroizing<Vec<u8>>,
     inner: Mutex<Inner>,
+    sink: std::sync::OnceLock<AuditSink>,
 }
 
 impl std::fmt::Debug for AuditLog {
@@ -146,7 +152,13 @@ impl AuditLog {
                 prev,
                 seq,
             }),
+            sink: std::sync::OnceLock::new(),
         })
+    }
+
+    /// Installs the record sink (once). Returns false if one is already set.
+    pub fn set_sink(&self, sink: AuditSink) -> bool {
+        self.sink.set(sink).is_ok()
     }
 
     pub fn record(&self, event: &str, data: Value) {
@@ -177,6 +189,9 @@ impl AuditLog {
         }
         g.prev = mac;
         g.seq += 1;
+        if let Some(sink) = self.sink.get() {
+            sink(&line[..line.len() - 1]);
+        }
     }
 
     pub fn sync(&self) {
@@ -239,6 +254,28 @@ mod tests {
         std::fs::write(&p, text).unwrap();
         assert!(verify(&p).is_err());
         assert!(AuditLog::open(&p).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sink_sees_each_line_in_order() {
+        let dir = std::env::temp_dir().join(format!("zt-audit-sink-{}", hex::encode(crypto::random::<6>().unwrap())));
+        let p = dir.join("audit.log");
+        let log = AuditLog::open(&p).unwrap();
+        let seen = std::sync::Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
+        let s2 = seen.clone();
+        assert!(log.set_sink(Box::new(move |l| s2.lock().push(l.to_vec()))));
+        assert!(!log.set_sink(Box::new(|_| {})));
+        log.record("a", serde_json::json!({}));
+        log.record("b", serde_json::json!({"x": 1}));
+        drop(log);
+        let file: Vec<Vec<u8>> = std::fs::read(&p)
+            .unwrap()
+            .split(|b| *b == b'\n')
+            .filter(|l| !l.is_empty())
+            .map(<[u8]>::to_vec)
+            .collect();
+        assert_eq!(*seen.lock(), file);
         std::fs::remove_dir_all(dir).ok();
     }
 

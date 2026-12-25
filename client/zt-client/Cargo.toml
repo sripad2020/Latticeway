@@ -26,6 +26,7 @@ zt-sgcp = { path = "../../shared/zt-sgcp" }
 zt-ztsl = { path = "../../shared/zt-ztsl" }
 zt-ztop = { path = "../../shared/zt-ztop" }
 zt-voquic = { path = "../../shared/zt-voquic" }
+zt-journal = { path = "../../shared/zt-journal" }
 bytes = "1"
 parking_lot = "0.12"
 aws-lc-rs = "1.19"

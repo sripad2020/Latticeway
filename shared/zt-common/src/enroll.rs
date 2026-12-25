@@ -33,6 +33,10 @@ pub enum Service {
     /// End-to-end encrypted messages between users, delivered to their devices.
     /// (Notices from the organisation reach every device without it.)
     Messages,
+    /// Persistent application queues between the device and backend
+    /// systems behind the gateway (journaled on both ends, acknowledged,
+    /// de-duplicated, replayed after reconnects).
+    Queue,
     /// The tunnel service of earlier versions. It grants nothing and can no
     /// longer be issued; it is kept only so capsules and registries written
     /// by older versions (whose signatures cover the name) still load.
@@ -42,17 +46,20 @@ pub enum Service {
 
 impl Service {
     /// Services that can be granted today.
-    pub const GRANTABLE: [Service; 3] = [Service::Ztop, Service::Voquic, Service::Messages];
+    pub const GRANTABLE: [Service; 4] = [Service::Ztop, Service::Voquic, Service::Messages, Service::Queue];
 
     pub fn parse(s: &str) -> Result<Self> {
         match s.trim().to_ascii_lowercase().as_str() {
             "ztop" | "files" => Ok(Service::Ztop),
             "voquic" | "voice" | "calls" => Ok(Service::Voquic),
             "messages" | "messaging" => Ok(Service::Messages),
+            "queue" | "queues" => Ok(Service::Queue),
             "zeropath" | "vpn" | "tunnel" => Err(ZtError::Config(
                 "the tunnel service was removed in this version; grant ztop and/or voquic".into(),
             )),
-            other => Err(ZtError::Config(format!("unknown service {other} (use ztop, voquic or messages)"))),
+            other => Err(ZtError::Config(format!(
+                "unknown service {other} (use ztop, voquic, messages or queue)"
+            ))),
         }
     }
 
@@ -62,6 +69,7 @@ impl Service {
             Service::Ztop => "ztop",
             Service::Voquic => "voquic",
             Service::Messages => "messages",
+            Service::Queue => "queue",
             Service::Retired => "zeropath",
         }
     }

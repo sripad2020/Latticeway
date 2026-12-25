@@ -1,0 +1,18 @@
+[package]
+name = "zt-journal"
+description = "Latticeway journal: memory-mapped, append-only, single-writer persistent queue with named tailers, replay and crash recovery"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+memmap2 = "0.9"
+crc32fast = "1.4"
+thiserror = "2"
+
+[dev-dependencies]
+hdrhistogram = { version = "7", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_Security"] }

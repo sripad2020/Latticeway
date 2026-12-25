@@ -75,6 +75,19 @@ It does not assume that endpoint operating systems are trustworthy. A compromise
 * **Mailbox keys and history.** The device's mailbox private key and its message history are sealed under keys derived from the device identity (so they open only with the passphrase), with a fresh salt per write. Deleting a profile does not remove its TPM key; remove it with `certutil -csp "Microsoft Platform Crypto Provider" -user -delkey "<name>"` (the name is in `device.json`).
 * **Metadata.** The gateway sees who messages whom and when, message sizes, and notice delivery and confirmation. It never sees message text.
 
+## Persistent queues
+
+* Device ↔ gateway queue traffic uses only the device's post-quantum QUIC session (TPM-bound device, per-stream authorisation, the `queue` grant); Aeron is never used towards devices.
+* The gateway writes the authenticated device identity into every stored message; a device cannot claim to be another.
+* Journals are files on disk with a CRC per record (corruption detection, not a MAC): protect `queue/` with ACLs and disk encryption like the rest of the gateway data.
+
+## Aeron event stream
+
+* **Not encrypted or authenticated on the wire.** Aeron carries audit records in clear text. The gateway refuses endpoints that are not loopback or private unless `aeron.allow_public_endpoint = true`; run the stream on a protected management VLAN or under IPsec, and firewall the UDP port to the subscribers.
+* **Integrity is end to end.** Each event is the audit line itself, with its HMAC-SHA-384 chain MAC, so a subscriber holding the audit key detects altered, missing or reordered events; `seq` and heartbeats reveal loss even without the key.
+* **Contents.** Only what audit.log holds: identities, addresses, event metadata and file hashes. No keys, message text or file contents.
+* **Isolation.** The managed media driver runs as a child process in a job object (killed with the gateway), with its own directory under the gateway folder; the gateway never waits for it (bounded queues, counted drops).
+
 ## Required before production use in a bank
 
 This package is engineered to production standards, but it has not been independently assessed. These items are the deploying institution's responsibility and must be completed before handling customer data:

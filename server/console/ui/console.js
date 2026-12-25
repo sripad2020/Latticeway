@@ -894,11 +894,12 @@ async function service() {
   return h("div", { class: "grid cols-2" }, svcCard, localCard);
 }
 
-const SVC_LABEL = { ztop: "File transfer", voquic: "Calls", messages: "Messages", zeropath: "Tunnel (retired)" };
+const SVC_LABEL = { ztop: "File transfer", voquic: "Calls", messages: "Messages", queue: "Queues", zeropath: "Tunnel (retired)" };
 const SVC_INFO = [
   ["ztop", "Secure file transfer", "Files to the gateway with signed receipts, and between colleagues' devices end to end (ZTOP, ZTOP Direct)."],
   ["voquic", "Calls", "Voice calls, chat and file sharing with other enrolled devices, end-to-end encrypted (VoQUIC)."],
   ["messages", "Secure messages", "End-to-end encrypted messages between people, delivered to their devices even when offline. Notices reach every device regardless."],
+  ["queue", "Application queues", "Persistent, acknowledged message queues between applications on the device and systems behind the gateway (payments, requests and responses)."],
 ];
 
 const DEVICE_PILL = {

@@ -63,6 +63,15 @@ pub enum Opcode {
     // 0x08xx: device-addressed messaging
     /// One messaging message (JSON with a "t" type field), either direction.
     MsgFrame = 0x0801,
+    // 0x09xx: persistent queues (journal bridges)
+    /// Device -> gateway: journal ids and resume positions.
+    QueueHello = 0x0901,
+    /// Gateway -> device: what it already holds from this device, limits.
+    QueueWelcome = 0x0902,
+    /// Either direction: one or more envelopes (u32 length + envelope each).
+    QueueData = 0x0903,
+    /// Either direction: cumulative acknowledgement (all up to an index are stored).
+    QueueAck = 0x0904,
 }
 
 impl Opcode {
@@ -111,6 +120,10 @@ impl TryFrom<u16> for Opcode {
             0x0702 => DeviceProof,
             0x0703 => DeviceVerified,
             0x0801 => MsgFrame,
+            0x0901 => QueueHello,
+            0x0902 => QueueWelcome,
+            0x0903 => QueueData,
+            0x0904 => QueueAck,
             _ => return Err(crate::ZtError::Malformed("unknown opcode")),
         })
     }
@@ -122,7 +135,7 @@ mod tests {
 
     #[test]
     fn roundtrip_all() {
-        for v in 0u16..=0x0900 {
+        for v in 0u16..=0x0a00 {
             if let Ok(op) = Opcode::try_from(v) {
                 assert_eq!(op.as_u16(), v);
             }

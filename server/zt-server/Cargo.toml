@@ -21,6 +21,7 @@ zt-sgcp = { path = "../../shared/zt-sgcp" }
 zt-ztsl = { path = "../../shared/zt-ztsl" }
 zt-ztop = { path = "../../shared/zt-ztop" }
 zt-voquic = { path = "../../shared/zt-voquic" }
+zt-journal = { path = "../../shared/zt-journal" }
 bytes = "1"
 base64 = "0.22"
 aws-lc-rs = "1.19"
@@ -45,10 +46,19 @@ rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", 
 hex = "0.4"
 zeroize = "1.9"
 rpassword = "7"
+# Aeron event stream (optional; needs CMake and libclang to build).
+rusteron-client = { version = "=0.3.8", features = ["static"], optional = true }
+hdrhistogram = { version = "7", default-features = false, optional = true }
+
+[features]
+default = []
+# Publish audit events over Aeron UDP/IPC to systems behind the gateway.
+aeron = ["dep:rusteron-client", "dep:hdrhistogram"]
 
 [target.'cfg(windows)'.dependencies]
 windows-service = "0.8"
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_Memory"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_Memory", "Win32_System_JobObjects", "Win32_System_Threading"] }
 
 [dev-dependencies]
 zt-client = { path = "../../client/zt-client", default-features = false }
+hdrhistogram = { version = "7", default-features = false }

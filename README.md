@@ -365,9 +365,26 @@ log_file = "gateway.log"
 log_max_mb = 20
 log_keep = 5
 metrics_listen = ""         # e.g. "127.0.0.1:9478"
+
+[aeron]                     # audit events to systems behind the gateway (off by default)
+enabled = true
+channel = "aeron:udp?endpoint=10.20.0.30:40123"   # the subscriber; or "aeron:ipc" on the same host
+stream_id = 1001
+managed_driver = true       # the gateway runs and supervises aeronmd
+events = ["gateway", "admin"]
+idle = "balanced"           # or "low_latency" (spins one core)
 ```
 
-Services granted per device: `ztop` (files to the gateway and between devices), `voquic` (calls) and `messages` (messages between people; notices reach every device regardless).
+```toml
+[queue]                     # persistent application queues device <-> backend (off by default)
+enabled = true
+durability = "disk"         # acknowledge only once on disk ("memory": microseconds, survives process crashes)
+aeron_publish = false       # also fan stored device messages out over Aeron to remote backends
+```
+
+Queues are described in [docs/QUEUES.md](docs/QUEUES.md): four journals (c2s and s2c on the device and on the gateway), the guarantees, the envelope, the CLI and APIs, and measured latency. The `[aeron]` stream is described in [docs/AERON.md](docs/AERON.md): what is sent, delivery guarantees, operations, security and measured latency. It needs a gateway built with `--features aeron`.
+
+Services granted per device: `ztop` (files to the gateway and between devices), `voquic` (calls), `messages` (messages between people; notices reach every device regardless) and `queue` (persistent application queues to backend systems).
 
 ---
 
@@ -396,6 +413,9 @@ cd server\console; cargo tauri build                             # Gateway Conso
 cd client\desktop; cargo tauri build                             # Latticeway Client installers
 maturin build --release -m bindings\zt-py\Cargo.toml             # Python wheel
 cargo test --workspace                                           # unit + end-to-end over real QUIC + GUI IPC tests
+# Aeron event stream (needs CMake and libclang; see docs/AERON.md):
+cargo build --release -p zt-server --features aeron
+$env:LW_AERONMD = "<path>\aeronmd.exe"; cargo test -p zt-server --features aeron --test aeron_e2e
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
@@ -412,7 +432,9 @@ The tests cover:
 * hardware binding: proof on every connection, a copied profile with another key refused, a profile without a key locked out, policy at approval (old requests, software keys); the real TPM path with `cargo test -p zt-client tpm -- --ignored`;
 * LAN and internet addresses: an unreachable LAN address and a working internet address;
 * messaging: offline delivery, notices to all devices, read receipts, confirmations, ciphertext-only storage, service policy;
-* the enrolment website over HTTPS: domain policy, wrong and right codes, nothing before approval, enrolment with the key, one use only, a key for another certificate refused.
+* the enrolment website over HTTPS: domain policy, wrong and right codes, nothing before approval, enrolment with the key, one use only, a key for another certificate refused;
+* persistent queues: request/response in order and exactly once (including 300 KB fragmented messages), connection cuts plus a gateway restart plus a backend restart without loss or duplicates, re-sent messages stored once, the grant enforced; the journal: rolls, reopen, named readers, torn records, a crash mid-roll, a lost header, power loss restored from the write-ahead log, retention, another process reading, the doorbell; over Aeron, a remote backend that sends every answer twice;
+* the Aeron event stream (feature `aeron`): the stream equals the audit log byte for byte and in order, late subscribers get queued events, admin commands are streamed, the gateway restarts a killed media driver and re-sends what may have been lost, and a gateway without subscribers is unaffected.
 
 **Demo on one PC** (three PowerShell windows):
 

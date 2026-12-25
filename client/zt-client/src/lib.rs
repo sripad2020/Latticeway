@@ -8,6 +8,7 @@ pub mod direct;
 pub mod messages;
 pub mod ops;
 pub mod portal;
+pub mod queue;
 pub mod setup;
 pub mod supervisor;
 pub mod voquic;

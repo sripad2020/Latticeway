@@ -1,11 +1,13 @@
 //! Latticeway gateway: everything behind `lwgateway`, the Gateway Console and
 //! the bindings.
 
+pub mod aeron_out;
 pub mod audit;
 pub mod direct;
 pub mod messages;
 pub mod ops;
 pub mod portal;
+pub mod queue;
 pub mod registry;
 pub mod secrets;
 pub mod server;
